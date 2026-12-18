@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sophies Kamera</title>
+<!-- Klickstrecke für Sophies iPhone 18 Pro. Spec: .scratch/sophie-kamera/spec.md (Kairos, 17.12.2026).
+     Läuft offline in einer Datei. Inhalt steht als Datenliste KARTEN unten, der Aufbau ist davon getrennt. -->
+<style>
+  :root{
+    --bg:#F2F2F7; --card:#FFFFFF; --text:#000; --sub:#8E8E93; --sep:#C6C6C8;
+    --blue:#007AFF; --green:#34C759; --red:#FF3B30; --fill:#E9E9EB; --hint:#F2F2F7; --hlbg:rgba(0,122,255,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#000; --card:#1C1C1E; --text:#fff; --sub:#8E8E93; --sep:#38383A;
+      --blue:#0A84FF; --green:#30D158; --red:#FF453A; --fill:#2C2C2E; --hint:#2C2C2E; --hlbg:rgba(10,132,255,.18); }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#d8d8dc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    color:var(--text);-webkit-font-smoothing:antialiased;display:flex;justify-content:center;align-items:center;
+    -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+  .phone{width:100%;max-width:393px;height:100dvh;max-height:852px;background:var(--bg);position:relative;overflow:hidden}
+  @media (min-width:500px){ .phone{border-radius:48px;box-shadow:0 0 0 10px #1c1c1e,0 20px 60px rgba(0,0,0,.35)} }
+  @media (max-width:499px){ body{background:var(--bg)} }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top,0) 0 0}
+  .screen.on{display:flex}
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:54px 16px 24px;-webkit-overflow-scrolling:touch}
+
+  /* Start */
+  .big{font-size:34px;font-weight:700;letter-spacing:.4px;margin:8px 4px 4px}
+  .lead{color:var(--sub);font-size:17px;margin:0 4px 20px;line-height:1.35}
+  .ring{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:24px}
+  .ring svg{flex:none}
+  .ring b{font-size:17px;display:block}
+  .ring span{color:var(--sub);font-size:15px}
+  .label{color:var(--sub);font-size:13px;text-transform:uppercase;margin:0 16px 7px;letter-spacing:-.08px}
+  .group{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:28px}
+  .row{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:52px;position:relative}
+  .row+.row::before{content:"";position:absolute;top:0;left:58px;right:0;height:.5px;background:var(--sep)}
+  #start .row,#ende .row{cursor:pointer}
+  .ico{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;font-size:16px;flex:none;color:#fff}
+  .row .t{flex:1;font-size:17px;min-width:0}
+  .row .c{color:var(--sub);font-size:17px;white-space:nowrap}
+  .chev{color:#C4C4C7;font-size:20px;font-weight:600}
+  .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 17px/1 inherit;font-family:inherit;padding:16px;cursor:pointer}
+  .btn.zweit{background:var(--card);color:var(--blue);margin-top:10px}
+  .foot{font-size:13px;color:var(--sub);text-align:center;margin-top:14px;line-height:1.4}
+
+  /* Karte */
+  .top{padding:54px 16px 8px;background:var(--bg)}
+  .navline{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+  .navline a{color:var(--blue);text-decoration:none;cursor:pointer}
+  .navline .n{color:var(--sub);font-size:15px}
+  .bar{height:4px;background:var(--fill);border-radius:2px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:2px;transition:width .25s}
+  .chap{color:var(--sub);font-size:13px;text-transform:uppercase;margin:18px 4px 4px}
+  h2{font-size:28px;font-weight:700;margin:0 4px 6px;line-height:1.15}
+  .marke{display:inline-block;vertical-align:middle;font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;margin-left:6px;
+    background:var(--fill);color:var(--sub);text-transform:none;letter-spacing:0;position:relative;top:-3px}
+  .marke.tipp{background:#FF9500;color:#fff}
+  .path{font-size:15px;color:var(--sub);margin:0 4px 16px;line-height:1.4}
+  .path b{color:var(--text);font-weight:500}
+
+  /* Nachgebauter Bildschirm */
+  .mock{background:var(--bg);border:1px solid var(--sep);border-radius:22px;padding:12px 10px 6px;margin-bottom:16px;position:relative}
+  .mock .mnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:15px;margin:2px 4px 10px;gap:6px}
+  .mock .mnav a{color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mock .mnav b{text-align:center;white-space:nowrap}
+  .mock .glabel{color:var(--sub);font-size:11px;text-transform:uppercase;margin:0 12px 5px}
+  .mock .group{margin-bottom:8px;border-radius:10px;overflow:visible}
+  .mock .row{min-height:42px;font-size:15px;gap:10px;padding:0 12px}
+  .mock .row .t,.mock .row .c{font-size:15px}
+  .mock .row+.row::before{left:12px}
+  .mock .dim{opacity:.45}
+  .mock .hl{background:var(--hlbg);box-shadow:inset 0 0 0 2px var(--blue);border-radius:10px}
+  .mock .cap{font-size:12px;color:var(--sub);margin:0 12px 8px;line-height:1.35}
+  .haken{color:var(--blue);font-weight:600;font-size:17px}
+  .tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none}
+  .tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .tog.on{background:var(--green)} .tog.on::after{left:22px}
+  .tap{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
+    border:2px solid var(--blue);animation:puls 1.6s ease-out infinite;pointer-events:none}
+  .tap.mitte{right:auto;left:50%;margin-left:-17px}
+  @keyframes puls{0%{opacity:.9;transform:translateY(-50%) scale(.6)}100%{opacity:0;transform:translateY(-50%) scale(1.4)}}
+  @media (prefers-reduced-motion:reduce){.tap{animation:none;opacity:.7}}
+  .pm{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;line-height:1;flex:none}
+  .pm.raus{background:var(--red)} .pm.rein{background:var(--green)}
+  .sym{width:28px;text-align:center;flex:none;font-size:15px}
+
+  /* Kamera */
+  .kam{background:#000;border-radius:14px;overflow:hidden;color:#fff;margin-bottom:8px}
+  .kam .leiste{display:flex;justify-content:space-around;align-items:center;padding:10px 8px;font-size:13px;position:relative;border-radius:10px;margin:4px}
+  .kam .leiste.hl{background:rgba(10,132,255,.25);box-shadow:inset 0 0 0 2px #0A84FF}
+  .kam .leiste span{min-width:26px;text-align:center}
+  .kam .sucher{height:150px;background:linear-gradient(#5d7da0,#9bb4c9 55%,#6c7a55 56%,#4e5b3c);position:relative}
+  .kam .unten{display:flex;justify-content:center;align-items:center;gap:20px;padding:12px 0 14px;font-size:12px;color:#ffd60a}
+  .kam .ausl{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+  .zoom{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+  .zoom i{font-style:normal;font-size:11px;background:rgba(0,0,0,.45);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+  .zoom i.ja{color:#ffd60a;width:34px;height:34px;margin-top:-3px}
+
+  /* Regler und Auswahl */
+  .regler{background:var(--card);border-radius:10px;padding:12px 14px 14px;margin-bottom:8px;position:relative}
+  .regler .kopf{display:flex;justify-content:space-between;font-size:15px;margin-bottom:12px}
+  .regler .kopf b{color:var(--blue);font-weight:600}
+  .regler .spur{height:4px;background:var(--fill);border-radius:2px;position:relative}
+  .regler .spur .voll{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:2px}
+  .regler .knopf{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .regler .mitte0{position:absolute;left:50%;top:-5px;width:1px;height:14px;background:var(--sub)}
+  .regler .skala{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:10px}
+  .seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:8px;position:relative}
+  .seg span{flex:1;text-align:center;font-size:14px;padding:8px 2px;border-radius:7px;white-space:nowrap}
+  .seg span.ja{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15),inset 0 0 0 2px var(--blue);font-weight:600}
+
+  /* Fotos */
+  .foto{height:150px;border-radius:10px;overflow:hidden;position:relative;margin-bottom:8px;background:linear-gradient(#7aa7cf,#c8dbe8 52%,#2f6f8f 53%,#24576f)}
+  .foto.kalt{filter:saturate(.9) hue-rotate(10deg) brightness(.95)}
+  .foto.warm{background:linear-gradient(#d9a777,#f1d4b0 52%,#6a8f8f 53%,#4d6f6c)}
+  .foto .horiz{position:absolute;left:0;right:0;top:52%;border-top:2px dashed rgba(255,255,255,.8);transform:rotate(-4deg)}
+  .foto .rahmen{position:absolute;inset:14px 22px;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+  .foto .fleck{position:absolute;left:62%;top:60%;width:22px;height:22px;border-radius:50%;background:#e0503c;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+  .werkzeug{display:flex;justify-content:space-around;background:var(--card);border-radius:10px;padding:6px 4px;margin-bottom:8px}
+  .werkzeug span{font-size:12px;color:var(--sub);text-align:center;padding:6px 6px;border-radius:8px;position:relative;line-height:1.3}
+  .werkzeug span em{display:block;font-style:normal;font-size:17px}
+  .werkzeug span.ja{color:var(--blue);background:var(--hlbg);box-shadow:inset 0 0 0 2px var(--blue)}
+  .pad{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:var(--sub)}
+  .pad .feld{width:64px;height:64px;border-radius:8px;flex:none;position:relative;
+    background:linear-gradient(135deg,#3a4a6b,#9aa9c4 50%,#d9c3a0)}
+  .pad .feld i{position:absolute;left:30%;top:28%;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--blue)}
+  .stile{display:flex;gap:6px;overflow:hidden}
+  .stile span{font-size:11px;padding:5px 7px;border-radius:7px;background:var(--fill);white-space:nowrap}
+  .stile span.ja{background:var(--blue);color:#fff}
+
+  /* Hinweis */
+  details{background:var(--card);border-radius:12px;padding:0 16px}
+  summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-size:17px;color:var(--blue)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"›";margin-left:auto;color:#C4C4C7;font-size:20px;font-weight:600;transition:transform .2s}
+  details[open] summary::after{transform:rotate(90deg)}
+  details p{font-size:15px;line-height:1.45;color:var(--text);padding:0 0 14px}
+  details p+p{margin-top:-4px}
+
+  .actions{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0));background:var(--bg);display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;border-top:.5px solid var(--sep)}
+  .actions.zwei{grid-template-columns:1fr 1fr}
+  .actions button{border:0;border-radius:12px;padding:14px 6px;font:600 16px/1 inherit;font-family:inherit;cursor:pointer;background:var(--card);color:var(--blue)}
+  .actions .done{background:var(--blue);color:#fff}
+  .actions .done.is{background:var(--green)}
+
+  /* Übersicht am Ende */
+  #ende .row .kr{width:24px;height:24px;border-radius:50%;border:2px solid var(--sep);flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+  #ende .row.ist .kr{background:var(--green);border-color:var(--green)}
+  #ende .row .nr{color:var(--sub);font-size:15px;width:22px;flex:none}
+  #ende .row+.row::before{left:50px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <section class="screen on" id="start">
+    <div class="scroll">
+      <h1 class="big">Hallo Sophie 📷</h1>
+      <p class="lead">So holst du mehr aus der Kamera deines iPhone&nbsp;18&nbsp;Pro – ohne mehr Speicher und ohne Extra-App.</p>
+      <div class="ring">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--fill)" stroke-width="6"/>
+          <circle id="arc" cx="22" cy="22" r="18" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"
+            stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg>
+        <div><b id="count">0 von 24 erledigt</b><span>etwa 15 Minuten</span></div>
+      </div>
+      <div class="label">Kapitel</div>
+      <div class="group" id="kapitel"></div>
+      <button class="btn" onclick="losGehts()">Los geht's</button>
+      <p class="foot">Tippe bei jedem Schritt auf „Erledigt“.<br>Dein Fortschritt bleibt gespeichert.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="karte">
+    <div class="top">
+      <div class="navline"><a onclick="zeige('start')">‹ Übersicht</a><span class="n" id="stelle"></span></div>
+      <div class="bar"><i id="balken"></i></div>
+    </div>
+    <div class="scroll" id="inhalt" style="padding-top:0"></div>
+    <div class="actions">
+      <button onclick="zurueck()">‹ Zurück</button>
+      <button class="done" id="done" onclick="umschalten()">Erledigt</button>
+      <button onclick="weiter()">Weiter ›</button>
+    </div>
+  </section>
+
+  <section class="screen" id="ende">
+    <div class="scroll">
+      <h1 class="big">Dein Stand</h1>
+      <p class="lead" id="endeText"></p>
+      <div id="endeListe"></div>
+      <p class="foot">Die Menünamen können je nach iOS-Version leicht abweichen.<br>Gemacht von Maurice für Sophie.</p>
+    </div>
+    <div class="actions zwei">
+      <button onclick="oeffne(KARTEN.length-1)">‹ Zurück</button>
+      <button onclick="zeige('start')">Zum Start</button>
+    </div>
+  </section>
+
+</div>
+<script>
+/* ---------- Inhalt ---------- */
+const KAPITEL=[
+  {t:"Grundlagen & Video",ico:"⚙︎",farbe:"#8E8E93"},
+  {t:"Formate",ico:"▦",farbe:"#007AFF"},
+  {t:"Beibehalten & Raster",ico:"⊞",farbe:"#FF9500"},
+  {t:"Kamera-App anpassen",ico:"◉",farbe:"#1C1C1E"},
+  {t:"Fotos bearbeiten",ico:"✎",farbe:"#FF2D55"}
+];
+const E="Einstellungen", K="Kamera";
+// Bildschirmarten: liste (Zeilen mit Schalter, Wert oder Haken), kamera, leiste (raus/rein), regler, blende, foto
+const KARTEN=[
+  // Kapitel 1
+  {k:0,t:"Fokus & Belichtung halten",weg:[E,K,"Fokus und Belichtung beibehalten einschalten"],
+   m:{art:"liste",zur:E,titel:K,gruppen:[{z:[{t:"Formate",chev:1},{t:"Video aufnehmen",c:"4K/24",chev:1}]},{z:[{t:"Fokus und Belichtung beibehalten",tog:1,hl:1}]}],
+      cap:"Halber Druck auf die Kamerasteuerung hält Fokus und Belichtung."},
+   warum:["Drückst du die Kamerasteuerung nur leicht, bleiben Schärfe und Helligkeit da, wo sie gerade sind. Drückst du fester, machst du das Foto.",
+          "So funktioniert auch der Auslöser einer richtigen Kamera. Ab Werk ist das komischerweise aus."]},
+  {k:0,t:"Fotografische Stile: Standard",weg:[E,K,"Fotografische Stile","Standard"],
+   m:{art:"liste",zur:K,titel:"Stile",gruppen:[{z:[{t:"Standard",haken:1,hl:1},{t:"Kräftiger Kontrast"},{t:"Lebendig"},{t:"Warm"},{t:"Kühl"}]}],
+      cap:"Die Auswahl kann bei dir anders heißen. Wichtig ist nur: Standard."},
+   warum:["Welcher Stil passt, hängt vom Motiv ab. Darum fängst du neutral an.",
+          "Einen Stil legst du später in der Fotos-App über das fertige Bild (Karte 22). Das geht jederzeit und lässt sich zurücknehmen."]},
+  {k:0,t:"Video: 4K mit 24 fps",weg:[E,K,"Video aufnehmen","4K mit 24 fps"],
+   m:{art:"liste",zur:K,titel:"Video aufnehmen",gruppen:[{z:[{t:"1080p HD mit 30 fps"},{t:"4K mit 24 fps",haken:1,hl:1},{t:"4K mit 30 fps"},{t:"4K mit 60 fps"},{t:"4K mit 120 fps"}]}],
+      cap:"24 Bilder pro Sekunde: der Kino-Look."},
+   warum:["Fast alle Kinofilme laufen mit 24 Bildern pro Sekunde. Daran ist unser Auge gewöhnt, das wirkt „filmisch“. Die Bildqualität ist dabei genauso gut, du sparst aber viel Speicher.",
+          "Laut Video braucht 60 fps etwa das 2,5-Fache an Speicher, 120 fps etwa das Fünffache.",
+          "60 fps nimmst du, wenn es besonders flüssig aussehen soll, zum Beispiel bei Sport. 120 fps lohnt sich nur, wenn du das Video später verlangsamen willst."]},
+  {k:0,t:"Auto-FPS aus",weg:[E,K,"Video aufnehmen","Auto-FPS","Aus"],
+   m:{art:"liste",zur:K,titel:"Video aufnehmen",gruppen:[{z:[{t:"4K mit 24 fps",haken:1}]},{z:[{t:"Auto-FPS",c:"Aus",chev:1,hl:1}]}],
+      cap:"Ganz unten auf derselben Seite."},
+   warum:["Mit Auto-FPS ändert das iPhone bei wenig Licht selbst die Bildrate.",
+          "Du hast dich gerade bewusst für 24 fps entschieden. Mit „Aus“ bleibt es auch dabei."]},
+  {k:0,t:"Slo-Mo in 4K",weg:[E,K,"Slo-Mo aufnehmen","4K mit 120 fps"],
+   m:{art:"liste",zur:K,titel:"Slo-Mo aufnehmen",gruppen:[{z:[{t:"1080p HD mit 120 fps"},{t:"1080p HD mit 240 fps"},{t:"4K mit 120 fps",haken:1,hl:1}]}],
+      cap:"Für extreme Zeitlupe: 1080p HD mit 240 fps."},
+   warum:["Zeitlupen in 4K sind deutlich schärfer als in Full HD.",
+          "Willst du etwas sehr stark verlangsamen, etwa einen Wassertropfen, nimm 1080p mit 240 fps. Dann ist das Bild etwas weicher, die Zeitlupe aber doppelt so langsam."]},
+  {k:0,t:"Zeitraffer in 4K",weg:[E,K,"Zeitraffer aufnehmen","4K"],marke:"laut Video",
+   m:{art:"liste",zur:K,titel:"Zeitraffer aufnehmen",gruppen:[{z:[{t:"1080p HD"},{t:"4K",haken:1,hl:1}]}],
+      cap:"Laut Video steht hier ab Werk Full HD."},
+   warum:["Das iPhone 18 Pro kann Zeitraffer auch in 4K. Das braucht mehr Speicher, aber Zeitraffer sind meist kurz.",
+          "Falls du den Punkt so nicht findest: Er kann bei dir anders heißen. Diese Einstellung stammt aus dem Video und ist nicht geprüft."]},
+  {k:0,t:"Kinomodus in 4K",weg:[E,K,"Kinomodus aufnehmen","4K mit 24 fps"],
+   m:{art:"liste",zur:K,titel:"Kinomodus",gruppen:[{z:[{t:"1080p HD mit 30 fps"},{t:"4K mit 24 fps",haken:1,hl:1},{t:"4K mit 30 fps"}]}],
+      cap:"Kinomodus: Videos mit unscharfem Hintergrund."},
+   warum:["Im Kinomodus bleibt die Person scharf und der Hintergrund weich, wie im Film.",
+          "4K braucht mehr Speicher als Full HD. Das lohnt sich hier aber, weil du diese Videos meist bewusst und kurz aufnimmst."]},
+
+  // Kapitel 2
+  {k:1,t:"High Efficiency",weg:[E,K,"Formate","High Efficiency"],
+   m:{art:"liste",zur:K,titel:"Formate",gruppen:[{l:"Kameraaufnahme",z:[{t:"High Efficiency",haken:1,hl:1},{t:"Maximale Kompatibilität"}]}],
+      cap:"Nicht „Maximale Kompatibilität“ wählen."},
+   warum:["„High Efficiency“ ist Apples sparsames Format. Fotos brauchen weniger Speicher als JPEG und sehen laut Video sogar etwas besser aus."]},
+  {k:1,t:"Fotos mit 24 MP",weg:[E,K,"Formate","Foto-Modus","24 MP"],
+   m:{art:"liste",zur:"Formate",titel:"Foto-Modus",gruppen:[{z:[{t:"12 MP"},{t:"24 MP",haken:1,hl:1}]}],
+      cap:"24 MP ist dein Alltag. 48 MP gibt's per Tipp (Karte 18)."},
+   warum:["24 Megapixel lassen dir Reserve: Du kannst später noch etwas hineinzoomen oder zuschneiden, ohne dass es unscharf wird.",
+          "Für ein Bild, das besonders gut werden soll, schaltest du RAW mit 48 MP oben in der Kamera-Leiste dazu. Das richtest du in Kapitel 4 ein."]},
+  {k:1,t:"ProRAW als JPEG XL Lossy",weg:[E,K,"Formate","ProRAW-Format","JPEG XL Lossy"],marke:"laut Video",
+   m:{art:"liste",zur:"Formate",titel:"ProRAW-Format",gruppen:[{z:[{t:"JPEG Lossless"},{t:"JPEG XL Lossless"},{t:"JPEG XL Lossy",haken:1,hl:1}]}],
+      cap:"Gilt nur für RAW-Fotos, die du selbst einschaltest."},
+   warum:["RAW-Fotos sind riesig. „JPEG XL Lossy“ braucht laut Video nur etwa halb so viel Speicher, und du siehst praktisch keinen Unterschied.",
+          "Den Namen nennt ein Ratgeber, nicht Apple. Steht es bei dir anders da, nimm die Variante mit „Lossy“ oder lass es, wie es ist."]},
+  {k:1,t:"Apple ProRes: aus lassen",weg:[E,K,"Formate","Apple ProRes","Aus"],
+   m:{art:"liste",zur:K,titel:"Formate",gruppen:[{l:"Videoaufnahme",z:[{t:"HDR-Video",tog:1},{t:"Apple ProRes",tog:0,hl:1}]}],
+      cap:"Nur für Profis mit Schnittprogramm."},
+   warum:["Im Video wird ProRes mit „Log 2“ empfohlen. Für dich ist das eine Falle: Die Videos sind riesig, und Log-Videos sehen ohne Nachbearbeitung grau und flau aus.",
+          "Das lohnt sich nur, wenn du am Computer Farben korrigierst. Für Urlaub, Familie und Alltag bleibt der Schalter aus."]},
+
+  // Kapitel 3
+  {k:2,t:"Einstellungen beibehalten",weg:[E,K,"Einstellungen beibehalten","alles einschalten"],
+   m:{art:"liste",zur:K,titel:"Beibehalten",gruppen:[{z:[{t:"Kameramodus",tog:1},{t:"Kreative Steuerungen",tog:1},{t:"Belichtungsanpassung",tog:1,hl:1},{t:"Nachtmodus",tog:1},{t:"Live Photo",tog:1}]}],
+      cap:"Alle Schalter an. Je nach iOS stehen hier ein paar mehr."},
+   warum:["Sonst setzt die Kamera beim nächsten Öffnen manches zurück. Mit allen Schaltern an bleibt alles so, wie du die App verlassen hast.",
+          "Besonders wichtig ist „Belichtungsanpassung“. Nur dann bleibt die Belichtung aus Karte 19 erhalten."]},
+  {k:2,t:"Raster einschalten",weg:[E,K,"Komposition","Raster"],
+   m:{art:"liste",zur:E,titel:K,gruppen:[{l:"Komposition",z:[{t:"Raster",tog:1,hl:1},{t:"Wasserwaage",tog:1},{t:"Frontkamera spiegeln",tog:0}]}],
+      cap:"Neun Felder im Sucher."},
+   warum:["Das Raster teilt das Bild in neun Felder. Setzt du dein Motiv auf eine der Linien, wirkt das Bild meist ruhiger.",
+          "Außerdem siehst du sofort, ob der Horizont gerade ist."]},
+  {k:2,t:"Porträts im Fotomodus",weg:[E,K,"Fotoaufnahme","Porträts im Fotomodus"],
+   m:{art:"liste",zur:E,titel:K,gruppen:[{l:"Fotoaufnahme",z:[{t:"Porträts im Fotomodus",tog:1,hl:1},{t:"Szenenerkennung",tog:1}]}],
+      cap:"Porträt-Effekt auch nachträglich."},
+   warum:["Das iPhone speichert dann bei Menschen, Hunden und Katzen zusätzlich die Tiefe mit ab.",
+          "Du musst dich vorher nicht für den Porträtmodus entscheiden. Den weichen Hintergrund kannst du später in der Fotos-App noch einschalten."]},
+  {k:2,t:"Hauptkamera: 28 und 35 mm",weg:[E,K,"Fusion-Kamera","28 mm und 35 mm einschalten"],marke:"laut Video",
+   m:{art:"liste",zur:K,titel:"Fusion-Kamera",gruppen:[{z:[{t:"24 mm",tog:1},{t:"28 mm",tog:1,hl:1},{t:"35 mm",tog:1,hl:2}]}],
+      cap:"In der Kamera: auf „1×“ tippen, dann wechselt die Brennweite."},
+   warum:["Damit hast du zwei Zoomstufen, die die Hauptkamera macht. Sie hat den größten Sensor und damit die beste Bildqualität. Die Zoomlinse hat einen kleineren Sensor.",
+          "So nutzt du sie: In der Kamera auf „1×“ tippen, bis 28 oder 35 mm erscheint.",
+          "Im Video heißt es „28 und 36 mm“. Bei früheren Modellen hieß es 28 und 35 mm. Nimm einfach, was dein iPhone anzeigt."]},
+
+  // Kapitel 4
+  {k:3,t:"Leiste oben anpassen",weg:["Kamera-App","Leiste oben gedrückt halten"],
+   m:{art:"kamera",hl:"leiste",leiste:["⚡︎","◎","LIVE","⧉","⋯"],cap:"Oder: ⋯-Knopf › Bearbeiten."},
+   warum:["Seit iOS 27 kannst du selbst bestimmen, welche Knöpfe oben in der Kamera stehen. Halte die Leiste gedrückt, dann wird sie bearbeitbar.",
+          "Das klingt nach einer Kleinigkeit. Du hast deine wichtigsten Schalter dann aber immer mit einem Tipp griffbereit."]},
+  {k:3,t:"Unnötiges raus",weg:["Kamera-App","Leiste bearbeiten","Geteilte Mediathek und Live entfernen"],
+   m:{art:"leiste",gruppen:[{z:[{t:"Geteilte Mediathek",sym:"⧉",pm:"raus",hl:1},{t:"Live",sym:"◎",pm:"raus",hl:2}]}],
+      cap:"Roter Kreis = entfernen."},
+   warum:["Die geteilte Mediathek und Live Photos brauchst du beim Fotografieren laut Video kaum.",
+          "Was du entfernst, ist nicht weg. Du findest es weiter im Menü unten und kannst es jederzeit zurückholen."]},
+  {k:3,t:"Wichtiges rein",weg:["Kamera-App","Leiste bearbeiten","Timer, Nachtmodus, Format, Blende hinzufügen"],
+   m:{art:"leiste",gruppen:[{z:[{t:"Timer",sym:"⏱",pm:"rein",hl:1},{t:"Nachtmodus",sym:"☾",pm:"rein"},{t:"Format (RAW / 48 MP)",sym:"RAW",pm:"rein"},{t:"Blende",sym:"ƒ",pm:"rein"}]}],
+      cap:"Grüner Kreis = hinzufügen."},
+   warum:["Den Timer brauchst du selten. Wenn du ihn brauchst, soll er aber schnell da sein. Dasselbe gilt für den Nachtmodus.",
+          "Mit „Format“ schaltest du für ein besonders schönes Bild per Tipp auf RAW mit 48 MP. Danach wieder aus, das spart Speicher.",
+          "Die Blende erklärt Karte 20."]},
+  {k:3,t:"Belichtung −0,3",weg:["Kamera-App","Belichtung ±","−0,3"],marke:"Tipp",
+   m:{art:"regler",name:"Belichtung",wert:"−0,3",pos:42.5,von:"−2",bis:"+2",mitte:1,cap:"Geschmackssache: Probier es aus."},
+   warum:["iPhones machen Fotos gern etwas zu hell, damit sie gefällig wirken. Dabei gehen helle Stellen wie der Himmel verloren.",
+          "Mit −0,3 werden die Bilder kräftiger und kontrastreicher. Dank Karte 12 bleibt der Wert für jedes neue Foto.",
+          "Das ist ein Tipp aus dem Video, keine Pflicht. Gefällt es dir nicht, stell zurück auf 0."]},
+  {k:3,t:"Die Blende verstehen",weg:["Kamera-App","ƒ","Wert wählen (nur bei 1×)"],
+   m:{art:"blende",werte:["ƒ1.48","ƒ1.8","ƒ2.8","ƒ4"],ja:0,cap:"Dunkel → kleinste Zahl · Alles scharf → größte Zahl"},
+   warum:["Merksatz: Ist es dunkel, nimm die kleinste Zahl (ƒ1.48). Soll alles scharf sein, etwa beim Gruppenfoto, nimm die größte (ƒ4).",
+          "Kleine Zahl heißt: Die Blende ist weit offen, viel Licht kommt herein, der Hintergrund wird weich. Große Zahl heißt: wenig Licht, aber vorne und hinten scharf.",
+          "Die Blende gibt es nur bei der Hauptkamera (1×). Der Effekt ist kleiner als bei einer großen Kamera, aber sichtbar."]},
+
+  // Kapitel 5
+  {k:4,t:"Begradigen & Zuschneiden",weg:["Fotos","Foto öffnen","Bearbeiten","Zuschneiden"],
+   m:{art:"foto",bild:"schief",werkzeug:"Zuschneiden",cap:"Erst den Horizont gerade, dann zuschneiden."},
+   warum:["Zuerst richtest du den Horizont gerade. Bei Gebäuden kannst du hier auch die schiefe Perspektive ausgleichen.",
+          "Dann schneidest du so zu, dass dein Hauptmotiv schön liegt. Das Raster hilft dir dabei."]},
+  {k:4,t:"Stil wählen + Tonwert",weg:["Bearbeiten","Stile","Stil wählen","Tonwert"],
+   m:{art:"foto",bild:"kalt",werkzeug:"Stile",stile:["Standard","Dramatisch","Kühl","Warm"],ja:1,regler:{name:"Tonwert",wert:"nach Gefühl",pos:31,mitte:1},cap:"Mit dem Tonwert steuerst du die Dramatik."},
+   warum:["Ein Stil gibt dem Bild seinen Grundlook. Das Video nimmt einen dramatischen, kühlen Look. Such dir einen aus, der dir gefällt.",
+          "Mit dem Tonwert regelst du, wie kräftig Schatten und Kontrast wirken. Das ist der wichtigste Regler im Stil."]},
+  {k:4,t:"Wärme anpassen",weg:["Bearbeiten","Anpassen","Wärme"],
+   m:{art:"foto",bild:"warm",werkzeug:"Anpassen",regler:{name:"Wärme",wert:"+",pos:80,mitte:1},cap:"Nach rechts = wärmer."},
+   warum:["Ist das Bild nach dem Stil zu kalt oder bläulich, schiebst du die Wärme nach rechts, bis es natürlich wirkt.",
+          "Tonwert und Wärme sind die zwei Regler, die du je nach Foto etwas nachstellst. Der Rest kann bleiben."]},
+  {k:4,t:"Bereinigen in hoher Qualität",weg:["Bearbeiten","Bereinigen","Hohe Qualität"],marke:"laut Video",
+   m:{art:"foto",bild:"fleck",werkzeug:"Bereinigen",seg:["Schnell","Hohe Qualität"],ja:1,cap:"Tippe auf das, was stört."},
+   warum:["Mit „Bereinigen“ entfernt dein iPhone störende Dinge aus dem Bild, zum Beispiel eine Person im Hintergrund.",
+          "Laut Video solltest du dabei unbedingt „Hohe Qualität“ wählen. Das dauert ein paar Sekunden länger, sieht aber deutlich besser aus."]}
+];
+
+/* ---------- Zustand ---------- */
+const KEY="sophie-kamera";
+let erledigt={}, jetzt=0;
+function lies(){ try{ erledigt=JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ erledigt={} } }
+function sichere(){ try{ localStorage.setItem(KEY,JSON.stringify(erledigt)) }catch(e){} }
+const anzahl=()=>KARTEN.filter((_,i)=>erledigt[i+1]).length;
+
+/* ---------- Aufbau ---------- */
+const tapRing=(n)=>n===1?'<span class="tap"></span>':"";
+function zeile(z){
+  let r=`<div class="row${z.hl?" hl":" dim"}">`;
+  if(z.pm)r+=`<span class="pm ${z.pm}">${z.pm==="raus"?"−":"+"}</span>`;
+  if(z.sym)r+=`<span class="sym">${z.sym}</span>`;
+  r+=`<span class="t">${z.t}</span>`;
+  if(z.c)r+=`<span class="c">${z.c}</span>`;
+  if(z.chev)r+=`<span class="chev">›</span>`;
+  if(z.haken)r+=`<span class="haken">✓</span>`;
+  if("tog" in z)r+=`<div class="tog${z.tog?" on":""}"></div>`;
+  return r+tapRing(z.hl)+"</div>";
+}
+function gruppen(gs){ return gs.map(g=>(g.l?`<div class="glabel">${g.l}</div>`:"")+`<div class="group">${g.z.map(zeile).join("")}</div>`).join("") }
+function regler(r){
+  const voll=r.mitte?`left:${Math.min(r.pos,50)}%;width:${Math.abs(r.pos-50)}%`:`left:0;width:${r.pos}%`;
+  return `<div class="regler"><div class="kopf"><span>${r.name}</span><b>${r.wert}</b></div>
+    <div class="spur">${r.mitte?'<span class="mitte0"></span>':""}<span class="voll" style="${voll}"></span><span class="knopf" style="left:${r.pos}%"></span></div>
+    ${r.von?`<div class="skala"><span>${r.von}</span><span>0</span><span>${r.bis}</span></div>`:""}</div>`;
+}
+function mock(m){
+  let h="";
+  const wahl=(xs,ja)=>xs.map((x,i)=>`<span class="${i===ja?"ja":""}">${x}</span>`).join("");
+  if(m.art==="liste")h=`<div class="mnav"><a>‹ ${m.zur}</a><b>${m.titel}</b><span></span></div>`+gruppen(m.gruppen);
+  if(m.art==="leiste")h=`<div class="mnav"><a>Fertig</a><b>Leiste</b><span></span></div>`+gruppen(m.gruppen);
+  if(m.art==="kamera")h=`<div class="kam"><div class="leiste hl">${m.leiste.map(x=>`<span>${x}</span>`).join("")}<span class="tap mitte"></span></div>
+    <div class="sucher"><div class="zoom"><i>.5</i><i class="ja">1×</i><i>2</i><i>4</i></div></div>
+    <div class="unten"><span>VIDEO</span><b>FOTO</b><span>PORTRÄT</span></div><div style="display:flex;justify-content:center;padding-bottom:14px"><div class="ausl"></div></div></div>`;
+  if(m.art==="regler")h=`<div class="kam"><div class="leiste"><span>⏱</span><span>☾</span><span>RAW</span><span style="color:#ffd60a">±</span><span>ƒ</span></div><div class="sucher"></div></div>`+regler(m);
+  if(m.art==="blende")h=`<div class="kam"><div class="leiste"><span>⏱</span><span>☾</span><span>RAW</span><span>±</span><span style="color:#ffd60a">ƒ</span></div><div class="sucher"><div class="zoom"><i>.5</i><i class="ja">1×</i><i>2</i><i>4</i></div></div></div>
+    <div class="seg">${wahl(m.werte,m.ja)}</div>`;
+  if(m.art==="foto"){
+    const bild={schief:'<span class="horiz"></span><span class="rahmen"></span>',kalt:"",warm:"",fleck:'<span class="fleck"></span>'}[m.bild];
+    h=`<div class="foto ${m.bild}">${bild}</div>`;
+    if(m.stile)h+=`<div class="pad"><div class="feld"><i></i></div><div class="stile">${wahl(m.stile,m.ja)}</div></div>`;
+    if(m.regler)h+=regler(m.regler);
+    if(m.seg)h+=`<div class="seg">${wahl(m.seg,m.ja)}</div>`;
+    const wz=[["☼","Anpassen"],["◐","Stile"],["⟲","Zuschneiden"],["✦","Bereinigen"]];
+    h+=`<div class="werkzeug">${wz.map(([e,n])=>`<span class="${n===m.werkzeug?"ja":""}"><em>${e}</em>${n}</span>`).join("")}</div>`;
+  }
+  return `<div class="mock" aria-hidden="true">${h}<p class="cap">${m.cap}</p></div>`;
+}
+function weg(w){ return w.map((x,i)=>i<w.length-1?`<b>${x}</b>`:x).join(" › ") }
+function karte(i){
+  const c=KARTEN[i], kap=KAPITEL[c.k];
+  const marke=c.marke?` <span class="marke${c.marke==="Tipp"?" tipp":""}">${c.marke}</span>`:"";
+  return `<div class="chap">Kapitel ${c.k+1} · ${kap.t}</div>
+    <h2>${c.t}${marke}</h2>
+    <p class="path">${weg(c.weg)}</p>
+    ${mock(c.m)}
+    <details><summary>💡 Warum?</summary>${c.warum.map(p=>`<p>${p}</p>`).join("")}</details>`;
+}
+
+/* ---------- Navigation ---------- */
+function zeige(id){ document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===id)); male() }
+function oeffne(i){
+  jetzt=i;
+  document.getElementById("inhalt").innerHTML=karte(i);
+  document.getElementById("inhalt").scrollTop=0;
+  zeige("karte");
+}
+function losGehts(){ const i=KARTEN.findIndex((_,j)=>!erledigt[j+1]); i<0?zeige("ende"):oeffne(i) }
+function weiter(){ jetzt<KARTEN.length-1?oeffne(jetzt+1):zeige("ende") }
+function zurueck(){ jetzt>0?oeffne(jetzt-1):zeige("start") }
+function umschalten(){ erledigt[jetzt+1]=!erledigt[jetzt+1]; if(!erledigt[jetzt+1])delete erledigt[jetzt+1]; sichere(); male() }
+
+function male(){
+  const n=anzahl(), N=KARTEN.length;
+  document.getElementById("count").textContent=`${n} von ${N} erledigt`;
+  document.getElementById("arc").setAttribute("stroke-dashoffset",(113.1*(1-n/N)).toFixed(2));
+  document.getElementById("stelle").textContent=`${jetzt+1} / ${N}`;
+  document.getElementById("balken").style.width=`${(jetzt+1)/N*100}%`;
+  const d=document.getElementById("done"), ist=!!erledigt[jetzt+1];
+  d.classList.toggle("is",ist); d.textContent=ist?"✓ Erledigt":"Erledigt";
+  document.getElementById("endeText").textContent=n===N?"Alles erledigt. Deine Kamera ist eingerichtet. Viel Spaß beim Fotografieren!"
+    :`${n} von ${N} erledigt. Tippe auf eine offene Karte, um sie nachzuholen.`;
+  document.getElementById("endeListe").innerHTML=KAPITEL.map((kap,k)=>`<div class="label">${kap.t}</div><div class="group">`+
+    KARTEN.map((c,i)=>c.k!==k?"":`<div class="row${erledigt[i+1]?" ist":""}" onclick="oeffne(${i})"><span class="nr">${i+1}</span><span class="t">${c.t}</span><span class="kr">${erledigt[i+1]?"✓":""}</span></div>`).join("")+
+    "</div>").join("");
+}
+document.getElementById("kapitel").innerHTML=KAPITEL.map((kap,k)=>
+  `<div class="row" onclick="oeffne(${KARTEN.findIndex(c=>c.k===k)})"><div class="ico" style="background:${kap.farbe}">${kap.ico}</div><span class="t">${kap.t}</span><span class="c">${KARTEN.filter(c=>c.k===k).length}</span><span class="chev">›</span></div>`).join("");
+lies(); male();
+</script>
+</body>
+</html>

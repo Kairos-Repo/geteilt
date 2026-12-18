@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heizkreis · Heizung und Lüften</title>
+<meta name="claude:search" content="Kleiner Kurs in drei Lektionen zum Heizen und Lüften einer Mietwohnung: wer steuert was (Wandregler, Therme, Heizkörpergriffe), was beim Lüften passiert und warum ein Heizkörper warm bleibt, obwohl er zu ist. Mit Simulator und Wärmebild, Fenster-Probe, Prüfweg, Spielrunde, drei Lagen und Spickzettel. Helle Seite in Kompass-Farben, fürs Handy gebaut.">
+<style>
+/* Heizkreis – Gesicht des Lernpfads Heizung. Nachtblau, warmer Vorlauf, kühler Rücklauf. */
+:root{--nacht:#FFF8F0;--tief:#F6EDE1;--karte:#FFFFFF;--linie:#EADCCB;--text:#3D3A36;--leise:#6E6860;
+--vorlauf:#F28C6B;--sonne:#F5B83D;--ruecklauf:#4F86A8;--gut:#3F9A5A;--schlecht:#C8553D;--auf-gelb:#2E2A26;--akzent:#B4532F;--kalt:#D5DDE6;--kalt-rand:#AEBBC9;
+--schatten:0 2px 6px rgba(120,80,30,.06),0 10px 28px rgba(120,80,30,.08)}
+*{box-sizing:border-box}
+html{background:var(--nacht);color:var(--text);font:17px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0 auto;max-width:46rem;padding:1.2rem 1.1rem 4rem}
+a{color:var(--akzent)}
+h1{font-size:2rem;line-height:1.15;margin:.3rem 0 .8rem;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--vorlauf)}
+h2{font-size:1.3rem;margin:2.6rem 0 .6rem}
+h2 small{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ruecklauf);font-weight:600}
+.klein{font-size:.8rem;color:var(--leise);letter-spacing:.04em}
+.sieg{font-size:1.08rem;border-left:3px solid var(--sonne);padding:.2rem 0 .2rem .9rem}
+.hochz{font-size:.7em;vertical-align:super;text-decoration:none;margin-left:.1em}
+.quelle{display:block;font-size:.78rem;color:var(--leise);margin-top:.4rem}
+.ableitung{font-size:.9rem;color:var(--leise);font-style:italic}
+/* Drei Rollen */
+.rollen{display:grid;gap:.8rem;grid-template-columns:1fr}
+@media(min-width:720px){.rollen{grid-template-columns:repeat(3,1fr)}}
+.rolle{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:1rem}
+.rolle .bild{font-size:2rem;line-height:1}
+.rolle .bild svg{width:3.4rem;height:3.4rem;display:block}
+.rolle h3{margin:.4rem 0 .1rem;font-size:1.1rem}
+.rolle .echt{font-size:.78rem;color:var(--ruecklauf);margin-bottom:.4rem}
+.rolle p{margin:.3rem 0;font-size:.95rem}
+/* Regeln */
+.regel{background:#FCE1D7;border-left:4px solid var(--vorlauf);border-radius:12px;padding:.8rem 1rem;margin:.7rem 0}
+.regel b{color:var(--akzent)}
+/* Simulator */
+.sim{background:var(--tief);border:1px solid var(--linie);border-radius:16px;padding:1rem;margin:1rem 0}
+.sim svg{width:100%;height:auto;display:block}
+.sim .raum{fill:none;stroke:var(--linie);stroke-dasharray:4 4}
+.sim .raumname{fill:var(--leise);font-size:11px}
+.sim .temp{fill:var(--text);font-size:13px;font-weight:600}
+.sim .kessel{fill:var(--karte);stroke:var(--linie)}
+.sim .kessel.an{stroke:var(--vorlauf);fill:#FCE1D7}
+.sim .flamme{opacity:0;transition:opacity .3s}
+.sim .kessel.an~.flamme,.sim .flamme.an{opacity:1}
+.sim .rohr{fill:none;stroke:var(--linie);stroke-width:5;stroke-linecap:round}
+.sim .rohr.vor.an{stroke:var(--vorlauf);stroke-dasharray:10 8;animation:fluss 1s linear infinite}
+.sim .rohr.rueck.an{stroke:var(--ruecklauf);stroke-dasharray:10 8;animation:fluss 1s linear infinite reverse}
+.sim .draht{fill:none;stroke:var(--sonne);stroke-width:1.5;stroke-dasharray:2 4;opacity:.35}
+.sim .draht.an{opacity:1}
+.sim .hk{fill:var(--kalt);stroke:var(--kalt-rand);transition:fill .4s}
+.sim .hk.warm{fill:var(--vorlauf)}
+.sim .hahn{fill:var(--karte);stroke:var(--text)}
+.sim .chef{fill:var(--sonne)}
+.sim .chef-text{fill:var(--auf-gelb);font-size:10px;font-weight:700}
+@keyframes fluss{to{stroke-dashoffset:-36}}
+.regler{display:grid;grid-template-columns:1fr;gap:.6rem;margin-top:.8rem;font-size:.92rem}
+@media(min-width:640px){.regler{grid-template-columns:1fr 1fr}}
+.regler label{display:block;background:var(--karte);border-radius:10px;padding:.5rem .7rem}
+.regler input[type=range]{width:100%;accent-color:var(--vorlauf)}
+.regler select{width:100%;font:inherit;background:var(--nacht);color:var(--text);border:1px solid var(--linie);border-radius:6px;padding:.25rem}
+.schalter{display:flex;gap:.4rem;margin-top:.8rem}
+.schalter button{flex:1;font:inherit;font-size:.85rem;white-space:nowrap;padding:.5rem;border-radius:10px;border:1px solid var(--linie);background:var(--karte);color:var(--text);cursor:pointer}
+.schalter button.aktiv{background:var(--sonne);color:var(--auf-gelb);border-color:var(--sonne);font-weight:700}
+.urteil{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;background:var(--karte);min-height:3.2rem}
+.urteil.falle{background:rgba(200,85,61,.10);border:1px solid var(--schlecht)}
+/* Quiz */
+.punkte{font-weight:700;color:var(--akzent);margin:.4rem 0}
+.frage{background:var(--karte);border-radius:14px;padding:1rem;margin:.9rem 0}
+.frage p{margin:0 0 .6rem}
+.frage button{display:block;width:100%;text-align:left;font:inherit;margin:.35rem 0;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--linie);background:var(--nacht);color:var(--text);cursor:pointer}
+.frage button.richtig{border-color:var(--gut);background:rgba(63,154,90,.12)}
+.frage button.falsch{border-color:var(--schlecht);background:rgba(200,85,61,.08)}
+.rueck{font-size:.92rem;margin-top:.4rem;min-height:1.2rem}
+/* Kasten unten */
+.kasten{border:1px solid var(--linie);border-radius:14px;padding:.9rem 1rem;margin:1.2rem 0}
+.kasten h3{margin:0 0 .3rem;font-size:1rem;color:var(--ruecklauf)}
+.weiter{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;margin-top:2rem}
+ol.quellen{font-size:.8rem;color:var(--leise);padding-left:1.3rem}
+/* Spickzettel */
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.6rem 0}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--linie);vertical-align:top}
+th{color:var(--ruecklauf);font-weight:600}
+dl.wort dt{font-weight:700;color:var(--akzent);margin-top:.7rem}
+dl.wort dd{margin:.1rem 0 0 0}
+dl.wort dd .nicht{color:var(--leise);font-size:.88rem}
+/* Fenster-Probe (Lektion 2) */
+.probe{background:var(--tief);border:1px solid var(--linie);border-radius:16px;padding:1rem;margin:1rem 0}
+.probe .schalter{margin-top:.5rem}
+.probe .schalter:first-child{margin-top:0}
+.probe .schalter button{white-space:normal}
+ol.kette{list-style:none;padding:0;margin:.9rem 0 0}
+ol.kette li{position:relative;background:var(--karte);border-radius:10px;padding:.6rem .8rem .6rem 2.6rem;margin:.45rem 0;font-size:.93rem;border-left:4px solid var(--linie)}
+ol.kette li .bild{position:absolute;left:.6rem;top:.5rem;font-size:1.2rem;line-height:1}
+ol.kette li .bild svg{width:1.6rem;height:1.6rem;display:block}
+ol.kette li.gut{border-left-color:var(--gut)}
+ol.kette li.warn{border-left-color:var(--sonne)}
+ol.kette li.schlecht{border-left-color:var(--schlecht)}
+ol.kette li b{color:var(--ruecklauf)}
+/* Prüfweg (Lektion 3) */
+.pruefweg{background:var(--tief);border:1px solid var(--linie);border-radius:16px;padding:1rem;margin:1rem 0}
+.pruefweg .schritt{background:var(--karte);border-radius:12px;padding:.8rem .9rem;margin:.6rem 0;border-left:4px solid var(--ruecklauf)}
+.pruefweg .schritt:first-child{margin-top:0}
+.pruefweg .schritt p{margin:0 0 .5rem}
+.pruefweg .schritt.ende p{margin:0}
+.pruefweg .schritt.gut{border-left-color:var(--gut)}
+.pruefweg .schritt.warn{border-left-color:var(--sonne)}
+.pruefweg .schritt.schlecht{border-left-color:var(--schlecht)}
+.pruefweg [data-weiter]{font:inherit;font-size:.9rem;margin:.25rem .3rem .25rem 0;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--linie);background:var(--nacht);color:var(--text);cursor:pointer}
+.pruefweg [data-weiter].aktiv{background:var(--sonne);color:var(--auf-gelb);border-color:var(--sonne);font-weight:700}
+.pruefweg .neu{font:inherit;font-size:.85rem;background:none;border:none;color:var(--akzent);text-decoration:underline;cursor:pointer;padding:.3rem 0}
+/* Bilder (assets/bilder.js) */
+figure.bild{margin:1rem 0;padding:0}
+figure.bild>svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto;border-radius:14px;background:var(--tief)}
+figure.bild>svg.breit{max-width:560px}
+figure.bild figcaption{font-size:.85rem;color:var(--leise);text-align:center;margin-top:.4rem}
+.bildpaar{display:grid;grid-template-columns:1fr;gap:.8rem;margin:1rem 0}
+@media(min-width:560px){.bildpaar{grid-template-columns:1fr 1fr}}
+.bildpaar figure.bild{margin:0;background:var(--tief);border:1px solid var(--linie);border-radius:14px;padding:.6rem}
+.bildpaar figure.bild>svg{max-width:300px;margin:0 auto}
+figure.klein-bild{max-width:260px;margin:0 0 .6rem}
+.skala{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:.6rem 0}
+.skala div{border-radius:10px;padding:.45rem 2px;text-align:center;color:#2E2A26;line-height:1.2}
+.skala b{display:block;font-size:1.15rem}
+.skala span{font-size:.72rem;font-weight:700}
+.und{background:var(--tief);border:1px solid var(--linie);border-radius:16px;padding:1rem;margin:1rem 0}
+.und-bild svg{display:block;width:100%;height:auto}
+.und .schalter button{white-space:normal}
+.und .klein{margin:.5rem 0 0}
+/* Drehgriff zum Einstellen */
+.griffwahl{background:var(--karte);border-radius:10px;padding:.5rem .7rem}
+.gw-kopf{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.gw-kopf b{color:var(--akzent);font-size:.9rem}
+.gw-bild{margin:.4rem 0;border-radius:10px;overflow:hidden;cursor:ns-resize;touch-action:none}
+.gw-bild:focus-visible{outline:2px solid var(--sonne);outline-offset:2px}
+.gw-bild svg{display:block;width:100%;height:auto}
+.gw-knoepfe{display:flex;gap:.4rem}
+.gw-knoepfe button{flex:1;font:inherit;font-size:.85rem;padding:.45rem;border-radius:10px;border:1px solid var(--linie);background:var(--nacht);color:var(--text);cursor:pointer}
+.gw-knoepfe button:disabled{opacity:.4;cursor:default}
+/* Kurs: alle Lektionen auf einer Seite, als Reiter */
+header.kurs{margin:0 0 1.6rem}
+header.kurs .kurstitel{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ruecklauf);font-weight:600;margin:.2rem 0 .7rem}
+header.kurs .stand{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--leise)}
+header.kurs .punkte-reihe{display:flex;gap:.35rem}
+header.kurs .punkte-reihe i{width:.7rem;height:.7rem;border-radius:50%;border:2px solid var(--linie)}
+header.kurs .punkte-reihe i.da{background:var(--ruecklauf);border-color:var(--ruecklauf)}
+header.kurs .punkte-reihe i.jetzt{background:var(--sonne);border-color:var(--sonne)}
+.geschafft{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:1.1rem;margin:2.2rem 0 1rem;text-align:center}
+.geschafft b{display:block;font-size:1.15rem}
+.geschafft .quizstand{display:block;color:var(--leise);font-size:.9rem;margin:.2rem 0 .9rem}
+.geschafft a.los{display:inline-block;background:var(--sonne);color:var(--auf-gelb);font-weight:700;text-decoration:none;padding:.7rem 1.3rem;border-radius:12px}
+.geschafft .nebenwege{margin-top:.8rem;font-size:.88rem;color:var(--leise)}
+.abschluss table td:last-child{white-space:nowrap}
+nav.inhalt{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.2rem 0 0;padding:.8rem 0 0;border-top:1px solid var(--linie)}
+nav.inhalt b{width:100%;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);font-weight:600}
+nav.inhalt a{font-size:.85rem;text-decoration:none;color:var(--text);padding:.3rem .65rem;border-radius:999px;border:1px solid var(--linie)}
+nav.inhalt a:hover,nav.inhalt a:focus-visible{border-color:var(--sonne)}
+section.lektion,section.spickzettel{scroll-margin-top:1rem}
+section.lektion h2,section.spickzettel h2{scroll-margin-top:1rem;padding-top:1.4rem;border-top:1px solid var(--linie)}
+nav.inhalt+h2{border-top:none!important;padding-top:.4rem!important}
+.weiter a{background:var(--karte);border:1px solid var(--linie);border-radius:10px;padding:.5rem .8rem;text-decoration:none}
+.weiter span{color:var(--leise);padding:.5rem 0}
+@media(prefers-reduced-motion:reduce){.sim .rohr.an{animation:none}}
+@media print{html{background:#fff;color:#222;font-size:12pt}body{max-width:none}
+.rolle,.frage,.sim,.kasten,.regel,.urteil,.probe,ol.kette li,.pruefweg,.pruefweg .schritt{background:#fff!important;border-color:#bbb}
+h2 small,th,.rolle .echt,dl.wort dt{color:#335}a{color:#222}.klein,.quelle{color:#555}
+header.kurs .stand,.geschafft,nav.inhalt,.gw-knoepfe,.pruefweg .neu{display:none}section[hidden]{display:block!important}.pruefweg .schritt[hidden]{display:block}section.lektion+section,section.spickzettel{break-before:page}}
+
+/* Heller Look wie der Kompass (Maurice, 15.12.2026) */
+.rolle,.frage,.sim,.probe,.pruefweg,.und,.geschafft,.griffwahl,.kasten,.bildpaar figure.bild,ol.kette li,.urteil{box-shadow:var(--schatten)}
+.sim,.probe,.pruefweg,.und{background:var(--karte)}
+figure.bild>svg{background:var(--tief)}
+.pruefweg .schritt,.griffwahl,.regler label{background:var(--tief)}
+
+/* Handy zuerst (Umbau 15.12.2026): Tippflächen mindestens 44 px, nichts breiter als der Bildschirm */
+body{padding:1rem .9rem 4rem}
+img,svg,table{max-width:100%}
+table{display:block;overflow-x:auto}
+.schalter button,.gw-knoepfe button,.pruefweg [data-weiter],.frage button,.pruefweg .neu,nav.inhalt a,.geschafft a.los,.geschafft .nebenwege a{min-height:44px}
+.schalter button,.gw-knoepfe button{display:inline-flex;align-items:center;justify-content:center}
+nav.inhalt a,.geschafft .nebenwege a{display:inline-flex;align-items:center}
+.geschafft a.los{display:inline-flex;align-items:center;justify-content:center;min-width:12rem}
+.schalter{flex-wrap:wrap}
+.schalter button{flex:1 1 8rem}
+.regler input[type=range]{height:44px}
+@media(min-width:720px){body{padding:1.6rem 1.4rem 4rem}}
+
+/* Spielrunde im hellen Glas-Look (Umbau 15.12.2026): futuristisch nur, wo gespielt wird */
+.frage.in-runde{display:none}
+.spielrunde{position:relative;isolation:isolate;overflow:hidden;margin:1rem -.3rem;padding:1rem .8rem 1.1rem;border-radius:28px;background:#FFF8F0}
+.spielrunde::before,.spielrunde::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(46px);pointer-events:none}
+.spielrunde::before{width:260px;height:260px;background:#F9B79C;top:-40px;left:-90px;opacity:.7}
+.spielrunde::after{width:260px;height:260px;background:#A9CBE3;bottom:-70px;right:-90px;opacity:.7}
+.glas,.sr-karte,.sr-antw button,.sr-erkl,.chip{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(242,140,107,.32),0 0 24px rgba(242,140,107,.22),inset 0 1px 0 #fff,0 12px 30px rgba(120,80,30,.10)}
+.sr-kopf{display:flex;justify-content:space-between;gap:.5rem}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 .9rem;border-radius:999px;font-weight:800;font-size:.92rem}
+.chip.heiss{box-shadow:0 0 0 1.5px #F5B83D,0 0 22px rgba(245,184,61,.6),inset 0 1px 0 #fff}
+.sr-leiste{display:flex;gap:5px;margin:.8rem .1rem 1rem}
+.sr-leiste i{flex:1;height:6px;border-radius:3px;background:rgba(180,83,47,.15)}
+.sr-leiste i.ok{background:var(--gut);box-shadow:0 0 8px rgba(63,154,90,.55)}
+.sr-leiste i.zurueck{background:var(--sonne)}
+.sr-leiste i.jetzt{background:var(--vorlauf);box-shadow:0 0 10px rgba(242,140,107,.9)}
+.sr-karte{border-radius:24px;padding:1.1rem 1.1rem 1.2rem}
+.sr-nr{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ruecklauf);font-weight:800}
+.sr-karte h3{font-size:1.25rem;line-height:1.3;margin:.4rem 0 0}
+.sr-fertig .sr-nr{color:var(--gut)}
+.sr-fertig p{margin:.4rem 0 0}
+.sr-antw{display:flex;flex-direction:column;gap:.65rem;margin-top:1rem}
+.sr-antw button{font:inherit;text-align:left;display:flex;align-items:center;gap:.8rem;width:100%;min-height:58px;padding:.5rem 1rem;border-radius:18px;font-weight:700;cursor:pointer;color:var(--text)}
+.sr-antw button:focus-visible{outline:3px solid var(--sonne);outline-offset:2px}
+.sr-antw em{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;background:rgba(180,83,47,.1);color:var(--akzent)}
+.sr-antw button.richtig{box-shadow:0 0 0 2px var(--gut),0 0 22px rgba(63,154,90,.45);background:rgba(220,242,226,.8)}
+.sr-antw button.falsch{box-shadow:0 0 0 2px var(--schlecht),0 0 22px rgba(200,85,61,.4);background:rgba(252,225,215,.8)}
+.sr-antw button.leise{opacity:.45}
+.sr-antw button:disabled{cursor:default;color:var(--text)}
+.sr-erkl{margin-top:1rem;padding:.9rem 1rem;border-radius:20px;font-size:.98rem;line-height:1.45}
+.sr-erkl.gut b{color:var(--gut)}
+.sr-erkl.falsch b{color:var(--schlecht)}
+.sr-wieder{display:block;margin-top:.35rem;color:var(--akzent);font-weight:700;font-size:.9rem}
+.sr-weiter,.sr-nochmal{font:inherit;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:1rem;border:0;border-radius:18px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#F28C6B,#B4532F);box-shadow:0 0 22px rgba(242,140,107,.5)}
+.sr-weiter:focus-visible,.sr-nochmal:focus-visible{outline:3px solid var(--sonne);outline-offset:2px}
+.sr-tipp{font-size:.85rem;color:var(--leise);text-align:center;margin:.9rem 0 0}
+@media print{.spielrunde{display:none}.frage.in-runde{display:block!important}}
+
+/* Simulator-Szene mit Look-Schalter (Umbau 15.12.2026) */
+.look{display:grid;grid-template-columns:1fr 1fr;background:var(--tief);border:1px solid var(--linie);border-radius:14px;padding:4px;gap:4px}
+.look button{font:inherit;min-height:44px;border:0;border-radius:10px;background:none;font-weight:800;color:var(--leise);cursor:pointer}
+.look button.aktiv{background:#fff;color:var(--akzent);box-shadow:0 2px 6px rgba(120,80,30,.15)}
+.look button:focus-visible{outline:3px solid var(--sonne);outline-offset:1px}
+.szene-bild{margin:.7rem -1rem 0;overflow:hidden}
+.szene-bild svg{display:block;width:100%;height:auto}
+.szene-bild .fluss{animation:fluss 1.1s linear infinite}
+.szene-bild .fluss.rueck{animation-direction:reverse}
+.sim .gw-bild{display:none}
+@media(min-width:560px){.szene-bild{margin:.7rem 0 0;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.szene-bild .fluss{animation:none}}
+@media print{.look{display:none}}
+.sim .regler{grid-template-columns:1fr 1fr;gap:.5rem}
+.sim .regler label{font-size:.85rem;padding:.4rem .6rem}
+.sim .griffwahl{padding:.4rem .6rem}
+.sim .gw-kopf{flex-wrap:wrap;font-size:.85rem;gap:0 .4rem}
+.sim .gw-knoepfe button{font-size:1.3rem;font-weight:800}
+@media(min-width:720px){.szene-bild{max-width:560px;margin-left:auto;margin-right:auto}}
+.probe .szene-bild{margin-bottom:.6rem}
+
+/* Lagen (Umbau 15.12.2026): heller Glas-Look wie die Spielrunde */
+.lage{margin:1rem -.3rem}
+.lage-zu{display:flex;flex-direction:column;gap:.15rem;padding:.9rem 1rem;border:1px dashed var(--linie);border-radius:20px;color:var(--leise);font-size:.92rem}
+.lage-zu b{color:var(--text)}
+.lage.offen .lage-zu,.lage-druck{display:none}
+.lage-spiel{position:relative;isolation:isolate;overflow:hidden;padding:1rem .8rem 1.1rem;border-radius:28px;background:#FFF8F0;display:flex;flex-direction:column;gap:.75rem}
+.lage-spiel::before,.lage-spiel::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(46px);pointer-events:none}
+.lage-spiel::before{width:260px;height:260px;background:#F8D77E;top:-50px;right:-90px;opacity:.6}
+.lage-spiel::after{width:260px;height:260px;background:#A9CBE3;bottom:-70px;left:-90px;opacity:.7}
+.lage-kopf{border-radius:22px;padding:.9rem 1rem}
+.lage-kopf .sr-nr{color:var(--akzent)}
+.lage-kopf h3{margin:.25rem 0 .3rem;font-size:1.15rem;line-height:1.3}
+.lage-kopf p{margin:0;font-size:.95rem;line-height:1.45}
+.lage-bild{border-radius:22px;overflow:hidden;padding:0}
+.lage-bild svg{display:block;width:100%;height:auto}
+.lage-ziele{list-style:none;margin:0;padding:.7rem .9rem;border-radius:20px;display:grid;gap:.4rem;font-size:.95rem}
+.lage-ziele li{display:flex;align-items:center;gap:.55rem}
+.lage-ziele i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff;background:var(--schlecht)}
+.lage-ziele li.ok i{background:var(--gut);box-shadow:0 0 10px rgba(63,154,90,.5)}
+.lage-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.lage-knopf{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.92);border-radius:16px;padding:.5rem .6rem;box-shadow:0 0 0 1px rgba(242,140,107,.25)}
+.lage-knopf small{display:block;font-size:.8rem;color:var(--leise)}
+.lage-knopf b{color:var(--akzent)}
+.lage-knopf div{display:flex;gap:.4rem;margin-top:.3rem}
+.lage-knopf button,.lage-wahl button{font:inherit;flex:1;min-height:44px;border-radius:12px;border:1px solid var(--linie);background:var(--tief);font-size:1.25rem;font-weight:800;color:var(--text);cursor:pointer}
+.lage-knopf button:disabled{opacity:.4;cursor:default}
+.lage-hinweis{padding:.75rem .9rem;border-radius:18px;background:rgba(245,184,61,.18);border:1px solid rgba(245,184,61,.6);font-size:.93rem;line-height:1.45}
+.lage-gut{padding:.85rem 1rem;border-radius:18px;background:rgba(220,242,226,.85);box-shadow:0 0 0 2px var(--gut),0 0 22px rgba(63,154,90,.4);font-weight:700;line-height:1.45}
+.lage-gut span{display:block;font-weight:600;font-size:.88rem;color:var(--leise);margin-top:.3rem}
+.lage-neu{font:inherit;align-self:center;min-height:44px;background:none;border:0;color:var(--akzent);text-decoration:underline;cursor:pointer;font-size:.9rem}
+.lage .look{background:rgba(255,255,255,.5)}
+@media print{.lage-zu,.lage-spiel{display:none!important}.lage-druck{display:block;border:1px solid #bbb;border-radius:10px;padding:.6rem .8rem}}
+.lage-spiel[hidden]{display:none}
+.lage-fenster{display:grid;gap:.5rem}
+.lage-wahl{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.92);border-radius:16px;padding:.5rem .6rem;box-shadow:0 0 0 1px rgba(242,140,107,.25)}
+.lage-wahl small{display:block;font-size:.8rem;color:var(--leise);margin-bottom:.3rem}
+.lage-wahl div{display:flex;gap:.35rem}
+.lage-wahl button{font-size:.9rem;font-weight:700}
+.lage-wahl button.aktiv{background:var(--sonne);border-color:var(--sonne);color:var(--auf-gelb)}
+.lage-bild.klein{background:#F6EDE1;padding:.4rem}
+.lage-bild.klein svg{max-width:300px;margin:0 auto}
+.lage-weg{margin:0;padding:0;list-style:none;counter-reset:w;display:grid;gap:.4rem}
+.lage-weg li{counter-increment:w;background:rgba(255,255,255,.7);border-radius:14px;padding:.5rem .7rem .5rem 2.4rem;position:relative;font-size:.92rem;line-height:1.35;box-shadow:0 0 0 1px rgba(63,154,90,.35)}
+.lage-weg li::before{content:counter(w);position:absolute;left:.6rem;top:.55rem;width:22px;height:22px;border-radius:50%;background:var(--gut);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:800}
+.lage-weg li span{display:block;color:var(--leise)}
+.lage-schritte{display:grid;gap:.45rem}
+.lage-schritte button{font:inherit;text-align:left;min-height:50px;padding:.5rem .9rem;border-radius:16px;border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(242,140,107,.3),0 0 16px rgba(242,140,107,.15);font-weight:700;color:var(--text);cursor:pointer}
+.lage-wahl .senkrecht{flex-direction:column}
+.lage-wahl .senkrecht button{text-align:left;padding:0 .8rem}
+
+</style>
+</head>
+<body>
+<header class="kurs"><div class="kurstitel">Heizkreis · Heizung und Lüften</div>
+<div class="stand" aria-live="polite"><span class="punkte-reihe"><i></i><i></i><i></i></span><span class="stand-text"></span></div></header>
+<section class="lektion" id="lektion-1" data-nr="1">
+
+<div class="klein">Lektion 1 · 14.12.2026 · 10 Minuten zu zweit</div>
+<h1>Wer steuert was?<br><em>Chef, Kessel, Wasserhähne</em></h1>
+<p class="sieg">Am Ende dieser Lektion könnt ihr vorhersagen, ob ein Heizkörper in Sophies Wohnung warm wird, bevor ihr ihn anfasst. Ihr braucht dafür nur eine Frage: <strong>Was misst gerade der Chef im Wohnzimmer?</strong></p>
+
+<nav class="inhalt" aria-label="Inhalt"><b>In diesem Teil</b><a href="#l1-teil-1">Die drei Rollen</a><a href="#l1-teil-2">Die zwei Regeln</a><a href="#l1-teil-3">Ausprobieren</a><a href="#l1-teil-4">Abruf</a><a href="#l1-teil-5">Quellen</a></nav>
+<h2 id="l1-teil-1"><small>01 · Die drei Rollen</small>Ein Chef, ein Kessel, fünf Wasserhähne</h2>
+<div class="rollen">
+  <div class="rolle"><div class="bild" data-icon="chef"></div><h3>Der Chef</h3><div class="echt">Wandregler Junkers TR 100, im Wohnzimmer</div>
+    <p>Er misst die Temperatur <strong>nur an seiner Wand</strong>. Ist es dort kälter als eingestellt, schaltet er den Kessel ein, sonst aus. Er hat eine Heizzeit (20 °C) und eine Sparzeit (17 °C).</p>
+    <span class="quelle">TR-100-Anleitung, S. 5–12<a class="hochz" href="#l1-q2">[2]</a> · Werte: Projektnotiz<a class="hochz" href="#l1-q1">[1]</a></span></div>
+  <div class="rolle"><div class="bild" data-icon="kessel"></div><h3>Der Kessel</h3><div class="echt">Therme CERASTAR ZSR/ZWR 18-6 KE</div>
+    <p>Er macht Wasser heiß und pumpt es durch die Rohre. Ob er läuft, entscheidet der Chef: Der TR 100 schaltet Gas <strong>und</strong> Pumpe.</p>
+    <span class="quelle">Installationsanleitung, Kap. 7.2.2<a class="hochz" href="#l1-q3">[3]</a></span></div>
+  <div class="rolle"><div class="bild" data-icon="hahn"></div><h3>Die Wasserhähne</h3><div class="echt">Drehgriffe (Thermostatköpfe) an den Heizkörpern</div>
+    <p>Jeder Griff fühlt <strong>nur seinen eigenen Raum</strong> und drosselt den Zulauf, wenn dieser Raum warm genug ist. Stufe 3 heißt etwa 20 °C, Stufe 2 etwa 16 °C.</p>
+    <span class="quelle">Verbraucherzentrale<a class="hochz" href="#l1-q5">[5]</a> · UBA<a class="hochz" href="#l1-q4">[4]</a></span></div>
+</div>
+
+<h2 id="l1-teil-2"><small>02 · Die zwei Regeln</small>Alles Weitere folgt daraus</h2>
+<div class="regel"><b>Regel 1 · Kein Kessel, kein warmes Wasser.</b> Ein Wasserhahn kann nur durchlassen, was der Kessel liefert. Ist der Chef zufrieden, bleibt jeder Heizkörper kalt, egal wie weit sein Griff offen ist.</div>
+<figure class="bild" data-bild="kette"><figcaption>Der Chef schaltet den Kessel, der Kessel schickt warmes Wasser zu allen Griffen.</figcaption></figure>
+<div class="regel"><b>Regel 2 · Im Wohnzimmer bleibt der Griff ganz offen.</b> Die Anleitung der Therme sagt: Im Raum mit dem Raumregler gehört kein Thermostatventil.<a class="hochz" href="#l1-q3">[3]</a> Dreht ihr ihn zu, wird das Wohnzimmer nie warm genug, der Chef ist nie zufrieden und lässt den Kessel für alle anderen Räume weiterlaufen.</div>
+<figure class="bild" data-bild="griff" data-stufe="5" data-hl data-label="Drehgriff auf Stufe 5, ganz offen"><figcaption>Wohnzimmer: Griff ganz offen, auf 5.</figcaption></figure>
+<p class="ableitung">Ein dritter Satz, der Sophie oft überraschen wird: Auf Stufe 5 wird ein Raum <em>nicht schneller</em> warm, der Heizkörper hört nur später auf (bei etwa 28 °C).<a class="hochz" href="#l1-q6">[6]</a></p>
+
+<h2 id="l1-teil-3"><small>03 · Ausprobieren</small>Der Simulator „Wer schaltet?“</h2>
+<p>Stark vereinfacht: zwei Räume statt fünf, und der Chef schaltet genau an der Soll-Temperatur. Die echte Wohnung reagiert träger, aber nach denselben Regeln.</p>
+<div class="sim" data-sim>
+  <div class="look" role="group" aria-label="Ansicht"><button type="button" data-look="echt" class="aktiv" aria-pressed="true">Echt</button><button type="button" data-look="ir" aria-pressed="false">Wärmebild</button></div>
+  <div class="szene-bild"></div>
+  <div class="schalter"><button data-zeit="heiz" class="aktiv">☀️ Heizzeit 20°</button><button data-zeit="spar">🌙 Sparzeit 17°</button></div>
+  <div class="regler">
+    <label>Wohnzimmer gerade<input type="range" min="14" max="23" step="0.5" value="18" data-feld="wz"></label>
+    <label>Schlafzimmer gerade<input type="range" min="12" max="22" step="0.5" value="15" data-feld="sz"></label>
+    <div class="griffwahl" data-griffwahl data-feld="wzg" data-wert="5" data-name="Griff Wohnzimmer"></div>
+    <div class="griffwahl" data-griffwahl data-feld="szg" data-wert="2" data-name="Griff Schlafzimmer"></div>
+  </div>
+  <div class="urteil" aria-live="polite"></div>
+</div>
+
+<h2 id="l1-teil-4"><small>04 · Abruf</small>Erst antworten, dann nachsehen</h2>
+<p class="klein">Abwechselnd: Eine von euch liest vor, die andere antwortet, ohne nach oben zu scrollen.</p>
+<div class="punkte"></div>
+
+<div class="frage" data-richtig="1">
+  <p>1. Wo misst der Chef die Temperatur?</p>
+  <button>In jedem Raum</button><button>Nur im Wohnzimmer</button><button>An der Therme</button>
+  <div class="rueck" data-gut="Genau. Darum ist das Wohnzimmer der Raum, auf den es ankommt." data-falsch="Der TR 100 hängt im Wohnzimmer und fühlt nur dort."></div>
+</div>
+
+<div class="frage" data-richtig="2">
+  <p>2. Heizzeit. Im Wohnzimmer sind 20,5 °C, im Schlafzimmer 15 °C, Griff auf 2. Was passiert?</p>
+  <button>Kessel läuft, alle Räume warm</button><button>Kessel läuft, nur Schlafzimmer warm</button><button>Kessel ruht, Schlafzimmer bleibt kühl</button>
+  <div class="rueck" data-gut="Richtig, das ist Regel 1. Der Griff würde durchlassen, aber es kommt kein warmes Wasser." data-falsch="Der Chef ist zufrieden, also ruht der Kessel. Regel 1: kein Kessel, kein warmes Wasser."></div>
+</div>
+
+<div class="frage" data-richtig="0">
+  <p>3. Warum bleibt der Griff im Wohnzimmer ganz offen?</p>
+  <button>Sonst läuft der Kessel ewig</button><button>Sonst heizt der Raum langsamer</button><button>Sonst geht die Therme aus</button>
+  <div class="rueck" data-gut="Ja. Ein zugedrehter Griff hält das Wohnzimmer unter dem Soll, und der Chef ruft den Kessel immer weiter." data-falsch="Probiert es im Simulator: Griff im Wohnzimmer zu, und der Chef wird nie zufrieden."></div>
+</div>
+
+<div class="frage" data-richtig="1">
+  <p>4. Heizzeit. Im Wohnzimmer steht das Fenster zehn Minuten weit offen. Was macht der Chef?</p>
+  <button>Er bemerkt davon gar nichts</button><button>Er heizt alle offenen Räume</button><button>Er schaltet den Kessel aus</button>
+  <div class="rueck" data-gut="Genau. Kalte Luft am Chef heißt Kessel an, und jeder offene Hahn bekommt Wärme. Darum geht es in Lektion 2." data-falsch="Der Chef fühlt die kalte Luft und will mehr Wärme. Wer bekommt sie? Alle Räume mit offenem Hahn."></div>
+</div>
+
+<div class="frage" data-richtig="0">
+  <p>5. Sophie kommt in ein kaltes Schlafzimmer. Hilft es, den Griff auf 5 zu drehen?</p>
+  <button>Nein, es heizt nur länger weiter</button><button>Ja, dann wird es schneller warm</button><button>Nein, der Griff hat keine Wirkung</button>
+  <div class="rueck" data-gut="Richtig. Stufe 5 heizt nicht schneller, sie hört nur später auf. Und warm wird es überhaupt nur, wenn der Kessel läuft." data-falsch="Der Griff bestimmt, wann der Heizkörper aufhört, nicht wie schnell er heizt."></div>
+</div>
+
+<div class="lage" data-lage="1"></div>
+
+<div class="kasten">
+  <h3>Zum Lesen danach</h3>
+  <p>Lest gemeinsam die Seite des Umweltbundesamts <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/heizen-raumtemperatur">„Richtiges Heizen schützt das Klima und den Geldbeutel“</a>. Sie ist die verlässlichste Quelle für Temperaturen und Drehgriffe und dauert etwa fünf Minuten.</p>
+</div>
+<div class="kasten">
+  <h3>Fragt nach</h3>
+  <p>Ist etwas unklar oder passt etwas nicht zu dem, was ihr in der Wohnung seht? Schreibt es Kairos im Chat. Vor allem das, was ihr an echten Heizkörpern beobachtet, hilft für Lektion 3.</p>
+</div>
+
+<p>Spickzettel zum Ausdrucken: <a href="#spickzettel">Die Anlage auf einen Blick</a></p>
+
+<div class="geschafft"><b>Lektion 1 geschafft ✓</b><span class="quizstand" data-quizstand></span><a class="los" href="#lektion-2">Weiter zu Lektion 2 →</a><div class="nebenwege"><a href="#spickzettel">Spickzettel</a></div></div>
+
+<h2 id="l1-teil-5"><small>Quellen</small>Woher das stammt</h2>
+<ol class="quellen">
+  <li id="l1-q1"><span>Projektnotiz „Heizphasen für Sophies Wohnung einrichten“</span>, Stand 14.12.2026: neue Werte 20 °C und 17 °C, Startwerte der Drehgriffe.</li>
+  <li id="l1-q2"><a href="https://manualslib.com/manual/1089099/Junkers-Tr-100.html?page=7">Junkers TR 100, Bedienungsanleitung</a>, S. 5–12: ein Heizbeginn, ein Sparbeginn, Heiz- und Spartemperatur.</li>
+  <li id="l1-q3"><a href="https://www.intec-heizung.de/media/pdf/db/cf/3e/Junkers-Cerastar-ZWR-ZSR-18-6-KE-24-6-KE-Installations-und-Wartungsanleitung.pdf">Junkers CERASTAR ZSR/ZWR 18-6 KE, Installations- und Wartungsanleitung</a>, Kap. 3.1 (kein Thermostatventil im Raum mit dem Regler) und Kap. 7.2.2 (Regler schaltet Gas und Pumpe).</li>
+  <li id="l1-q4"><a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/heizen-raumtemperatur">Umweltbundesamt: Richtiges Heizen</a>, Thermostat Stufe 3 ≈ 20 °C, gelesen am 14.12.2026.</li>
+  <li id="l1-q5"><a href="https://www.verbraucherzentrale.de/de-x-simple/wissen/energie/heizen-und-warmwasser/heizkosten-sparen-thermostat-richtig-einstellen-und-thermostat-wechseln-7940">Verbraucherzentrale: Thermostat richtig einstellen</a>, Stufen 1–5 ≈ 12–28 °C, je nach Hersteller etwas anders.</li>
+  <li id="l1-q6"><a href="https://www.co2online.de/energie-sparen/heizenergie-sparen/thermostate/thermostate-richtig-einstellen-bedienen/">co2online: Thermostate richtig einstellen</a>, höchste Stufe heizt länger, nicht schneller.</li>
+</ol>
+
+
+
+
+
+</section>
+<section class="lektion" id="lektion-2" data-nr="2">
+
+<div class="klein">Lektion 2 · 14.12.2026 · 10 Minuten zu zweit</div>
+<h1>Was beim Lüften passiert<br><em>Fenster auf, und wer merkt es?</em></h1>
+<p class="sieg">Am Ende dieser Lektion wisst ihr für jedes Fenster in Sophies Wohnung, wen ihr damit weckt: den Chef, den Kessel oder nur die Wand. Und ihr habt einen Lüftplan, der in einen Satz passt.</p>
+
+<nav class="inhalt" aria-label="Inhalt"><b>In diesem Teil</b><a href="#l2-teil-1">Warum überhaupt</a><a href="#l2-teil-2">Was der Chef merkt</a><a href="#l2-teil-3">Ausprobieren</a><a href="#l2-teil-4">Euer Lüftplan</a><a href="#l2-teil-5">Abruf</a><a href="#l2-teil-6">Quellen</a></nav>
+<h2 id="l2-teil-1"><small>01 · Warum überhaupt</small>Feuchte muss raus</h2>
+<p>Duschen, Kochen, Atmen, Wäsche, Pflanzen: In jeder Wohnung entsteht täglich Feuchte. Bleibt sie drin, setzt sie sich an kühlen Stellen ab, und dort kann Schimmel wachsen. Gut ist eine Luftfeuchte zwischen <strong>40 und 60 Prozent</strong>, ein einfaches Hygrometer zeigt sie an.<a class="hochz" href="#l2-q1">[1]</a></p>
+<div class="regel"><b>Stoßlüften · Weit auf, kurz.</b> Ein oder mehrere Fenster ganz öffnen, im Winter etwa <strong>5 Minuten pro Raum, 2–3-mal am Tag</strong>. Viel Luftwechsel in kurzer Zeit, ohne dass die Wände auskühlen. Stehen Fenster auf gegenüberliegenden Seiten gleichzeitig offen (Durchzug), geht es noch schneller.<a class="hochz" href="#l2-q1">[1]</a></div>
+<div class="regel"><b>Kippen · Lieber nicht.</b> Lange gekippte Fenster treiben die Heizkosten drastisch hoch. Die Wand am Fenster kühlt aus, dort schlägt sich Feuchte nieder, und es kann Schimmel entstehen.<a class="hochz" href="#l2-q1">[1]</a></div>
+<div class="bildpaar"><figure class="bild" data-bild="fenster" data-art="stoss"><figcaption>Stoßlüften: viel Luft, die Wand bleibt warm.</figcaption></figure><figure class="bild" data-bild="fenster" data-art="kipp"><figcaption>Kippen: Die Wand am Fenster kühlt aus.</figcaption></figure></div>
+<div class="regel"><b>Griff zu · Vorher abdrehen.</b> Bevor ihr das Fenster öffnet, dreht den Griff am Heizkörper auf ✱. Sonst heizt er gegen die kalte Luft. Umweltbundesamt und Bundesumweltministerium schreiben: „Heizkörper bei geöffnetem Fenster abdrehen.“<a class="hochz" href="#l2-q3">[3]</a> Danach den Griff zurück auf seine Stufe, im Wohnzimmer wieder ganz auf.</div>
+<figure class="bild" data-bild="griff" data-stufe="0" data-hl data-label="Drehgriff auf Stern, also zu"><figcaption>Vor dem Lüften: Griff auf ✱.</figcaption></figure>
+
+<h2 id="l2-teil-2"><small>02 · Was der Chef merkt</small>Ein Fenster ist nicht wie das andere</h2>
+<p>Erinnert euch an Lektion 1: Der Chef fühlt nur das Wohnzimmer, und wenn er den Kessel ruft, heizt jeder offene Hahn mit. Daraus folgt:</p>
+<div class="regel"><b>Regel 3 · Das Wohnzimmerfenster weckt die ganze Wohnung.</b> Kalte Luft am Chef heißt: Kessel an, und alle Räume mit offenem Griff bekommen Wärme, auch die, in denen gar niemand lüftet.</div>
+<div class="regel"><b>Regel 4 · Jedes andere Fenster bleibt unter sich, solange die Tür zu ist.</b> Der Chef merkt nichts. Der Griff in dem Raum öffnet sich zwar, warm wird sein Heizkörper aber nur, wenn der Kessel gerade sowieso läuft.</div>
+<div class="bildpaar"><figure class="bild" data-bild="grundriss" data-fall="wz"><figcaption>Regel 3: Wohnzimmerfenster auf. Der Chef friert, alle offenen Griffe heizen mit.</figcaption></figure><figure class="bild" data-bild="grundriss" data-fall="sz"><figcaption>Regel 4: Schlafzimmerfenster auf, Tür zu. Der Chef merkt nichts.</figcaption></figure></div>
+<p class="klein">Schema der Räume, kein maßstäblicher Grundriss.</p>
+<p class="ableitung">Regel 3 und 4 stehen so in keiner Anleitung. Kairos hat sie aus den zwei Regeln von Lektion 1 abgeleitet. Dass die Schlafzimmertür zu bleiben soll, empfiehlt auch das Umweltbundesamt, aus einem anderen Grund: Warme Luft aus den anderen Räumen bringt Feuchte mit, die sich im kühlen Schlafzimmer niederschlägt.<a class="hochz" href="#l2-q1">[1]</a></p>
+
+<h2 id="l2-teil-3"><small>03 · Ausprobieren</small>Die Fenster-Probe</h2>
+<p>Wählt einen Raum, eine Fensterstellung und eine Tageszeit. Die Kette darunter zeigt, wer reagiert.</p>
+<div class="probe" data-probe>
+  <div class="look" role="group" aria-label="Ansicht"><button type="button" data-look="echt" class="aktiv" aria-pressed="true">Echt</button><button type="button" data-look="ir" aria-pressed="false">Wärmebild</button></div>
+  <div class="szene-bild"></div>
+  <div class="schalter" data-gruppe="raum"><button data-wert="wz" class="aktiv" aria-pressed="true">Wohnzimmer</button><button data-wert="sz" aria-pressed="false">Schlafzimmer</button><button data-wert="kb" aria-pressed="false">Küche mit Bad</button></div>
+  <div class="schalter" data-gruppe="art"><button data-wert="stoss" class="aktiv" aria-pressed="true">Weit auf, 5 Minuten</button><button data-wert="kipp" aria-pressed="false">Gekippt, 1 Stunde</button></div>
+  <div class="schalter" data-gruppe="zeit"><button data-wert="heiz" class="aktiv" aria-pressed="true">☀️ Heizzeit 20°</button><button data-wert="spar" aria-pressed="false">🌙 Sparzeit 17°</button></div>
+  <ol class="kette" aria-live="polite"></ol>
+</div>
+
+<h2 id="l2-teil-4"><small>04 · Euer Lüftplan</small>Ein Satz, drei Zeilen</h2>
+<p><strong>Wo Feuchte entsteht, sofort weit auf. Das Wohnzimmer kurz. Nie kippen.</strong></p>
+<table>
+<tr><th>Wann</th><th>Raum</th><th>Wie</th></tr>
+<tr><td>Morgens nach dem Aufstehen, abends vor dem Schlafen</td><td>Schlafzimmer</td><td>5–10 Min. weit auf, Tür zu<a class="hochz" href="#l2-q1">[1]</a></td></tr>
+<tr><td>Während und direkt nach Duschen oder Kochen</td><td>Küche mit Bad</td><td>5–10 Min. weit auf, Tür zu<a class="hochz" href="#l2-q1">[1]</a></td></tr>
+<tr><td>2–3-mal am Tag</td><td>Wohnzimmer</td><td>etwa 5 Min. weit auf<a class="hochz" href="#l2-q1">[1]</a>, nicht länger</td></tr>
+</table>
+<p class="ableitung">Ein Gedanke von Kairos, ungeprüft: Wer vor 06:40 aufsteht, kann das Wohnzimmer gleich mitlüften. Der Chef will dann nur 17 °C und heizt ab 06:40 ohnehin auf 20 °C hoch. Ob das in Sophies Alltag passt, entscheidet ihr.</p>
+
+<h2 id="l2-teil-5"><small>05 · Abruf</small>Erst antworten, dann nachsehen</h2>
+<p class="klein">Diesmal liest die andere vor. Die letzte Frage stammt aus Lektion 1.</p>
+<div class="punkte"></div>
+
+<div class="frage" data-richtig="1">
+  <p>1. Wie lüftet ihr im Winter richtig?</p>
+  <button>Gekippt, den ganzen Vormittag</button><button>Weit auf, fünf Minuten, mehrmals</button><button>Weit auf, eine Stunde, einmal</button>
+  <div class="rueck" data-gut="Genau: Stoßlüften, 2–3-mal am Tag etwa 5 Minuten pro Raum." data-falsch="Kurz und weit auf, dafür mehrmals. Lange offene oder gekippte Fenster kühlen die Wände aus."></div>
+</div>
+
+<div class="frage" data-richtig="2">
+  <p>2. Heizzeit. Das Wohnzimmerfenster steht weit offen. Was passiert im Schlafzimmer, Griff auf 2, dort 15 °C?</p>
+  <button>Es bleibt kühl, der Kessel ruht</button><button>Es kühlt aus, der Griff schließt</button><button>Es wird warm, der Kessel läuft</button>
+  <div class="rueck" data-gut="Richtig, Regel 3. Der Chef ruft den Kessel, und der offene Hahn im Schlafzimmer heizt mit." data-falsch="Der Chef spürt die Kälte und ruft den Kessel. Der Hahn im Schlafzimmer ist offen, also wird es dort warm."></div>
+</div>
+
+<div class="frage" data-richtig="0">
+  <p>3. Warum ist ein lange gekipptes Fenster im Winter schlecht?</p>
+  <button>Die Wand kühlt aus, Schimmel droht</button><button>Der Chef schaltet den Kessel ab</button><button>Der Griff friert in der Kälte fest</button>
+  <div class="rueck" data-gut="Ja. Und die Heizkosten steigen kräftig, wenn der Kessel zum Fenster hinaus heizt." data-falsch="Es geht um die Wand: Sie kühlt aus, und an kühlen Stellen schlägt sich Feuchte nieder."></div>
+</div>
+
+<div class="frage" data-richtig="1">
+  <p>4. Sophie hat gerade geduscht. Was jetzt?</p>
+  <button>Tür auf, damit es sich verteilt</button><button>Fenster weit auf, die Tür zu</button><button>Fenster kippen bis morgen früh</button>
+  <div class="rueck" data-gut="Genau. Die Feuchte geht direkt raus und verteilt sich nicht in der Wohnung." data-falsch="Die Feuchte soll raus, nicht in die anderen Räume: Fenster weit auf, Tür zu, 5–10 Minuten."></div>
+</div>
+
+<div class="frage" data-richtig="2">
+  <p>5. Wann lüftet ihr das Schlafzimmer?</p>
+  <button>Nur nachmittags, wenn es mild ist</button><button>Gar nicht, damit es warm bleibt</button><button>Morgens und vor dem Schlafen</button>
+  <div class="rueck" data-gut="Richtig. Morgens nach dem Aufstehen 5–10 Minuten, dazu vor dem Schlafengehen." data-falsch="Über Nacht entsteht dort viel Feuchte. Darum morgens nach dem Aufstehen und abends vor dem Schlafen."></div>
+</div>
+
+<div class="frage" data-richtig="1">
+  <p>6. Aus Lektion 1: Wer entscheidet, ob der Kessel läuft?</p>
+  <button>Der Griff im kältesten Raum</button><button>Der Chef nach dem Wohnzimmer</button><button>Die Therme nach der Uhrzeit</button>
+  <div class="rueck" data-gut="Genau, und darum ist das Wohnzimmerfenster das eine, auf das es ankommt." data-falsch="Der Chef im Wohnzimmer. Die Griffe drosseln nur ihren eigenen Raum."></div>
+</div>
+
+<div class="lage" data-lage="2"></div>
+
+<div class="kasten">
+  <h3>Zum Lesen danach</h3>
+  <p>Lest gemeinsam die Seite des Umweltbundesamts <a href="https://www.umweltbundesamt.de/themen/gesundheit/umwelteinfluesse-auf-den-menschen/schimmel/wie-luefte-ich-richtig-tipps-tricks-zur">„Wie lüfte ich richtig?“</a>. Sie ist die Hauptquelle dieser Lektion und erklärt auch, was bei Wäsche, Pflanzen und vielen Gästen gilt.</p>
+</div>
+<div class="kasten">
+  <h3>Fragt nach</h3>
+  <p>Passt der Plan nicht zu Sophies Tag, oder seht ihr nach dem Lüften etwas Unerwartetes, etwa beschlagene Scheiben oder einen warmen Heizkörper bei zugedrehtem Griff? Schreibt es Kairos im Chat. Der warme Heizkörper ist das Thema von Lektion 3.</p>
+</div>
+
+<p>Spickzettel zum Ausdrucken: <a href="#spickzettel">Die Anlage auf einen Blick</a> (jetzt mit Lüftplan)</p>
+
+<div class="geschafft"><b>Lektion 2 geschafft ✓</b><span class="quizstand" data-quizstand></span><a class="los" href="#lektion-3">Weiter zu Lektion 3 →</a><div class="nebenwege"><a href="#lektion-1">← Lektion 1</a> · <a href="#spickzettel">Spickzettel</a></div></div>
+
+<h2 id="l2-teil-6"><small>Quellen</small>Woher das stammt</h2>
+<ol class="quellen">
+  <li id="l2-q1"><a href="https://www.umweltbundesamt.de/themen/gesundheit/umwelteinfluesse-auf-den-menschen/schimmel/wie-luefte-ich-richtig-tipps-tricks-zur">Umweltbundesamt: Wie lüfte ich richtig? Tipps und Tricks zur Schimmelvermeidung</a>, Stand 13.12.2024, gelesen am 14.12.2026: Stoßlüften 2–3-mal täglich etwa 5 Minuten pro Raum, Schlafzimmer morgens 5–10 Minuten, Küche und Bad während und nach Duschen oder Kochen 5–10 Minuten, Türen zu, Kippen vermeiden, Luftfeuchte 40–60 %.</li>
+  <li id="l2-q2"><a href="#lektion-1">Lektion 1 · Wer steuert was?</a>: die zwei Regeln, aus denen Regel 3 und 4 abgeleitet sind.</li>
+  <li id="l2-q3">Umweltbundesamt: <a href="https://www.umweltbundesamt.de/tipp/richtig-lueften">Richtig lüften</a>, und Bundesumweltministerium: <a href="https://www.bundesumweltministerium.de/themen/gesundheit/innenraumluft/richtiges-lueften-und-heizen">Richtiges Lüften und Heizen</a>: Heizkörper bei geöffnetem Fenster abdrehen. Übernommen aus dem Heizkompass, 14.12.2026. Das Zurückdrehen hat Kairos ergänzt.</li>
+</ol>
+
+
+
+
+
+</section>
+<section class="lektion" id="lektion-3" data-nr="3">
+
+<div class="klein">Lektion 3 · 14.12.2026 · 15 Minuten zu zweit, dazu eine Stunde Warten</div>
+<h1>Der Fall Schlafzimmer<br><em>Griff zu, und trotzdem warm?</em></h1>
+<p class="sieg">Am Ende dieser Lektion könnt ihr selbst herausfinden, warum der Heizkörper im Schlafzimmer warm ist, obwohl sein Griff zu ist. Ihr braucht dafür eine Hand, eine Stunde Geduld und die zwei Regeln aus Lektion 1.</p>
+
+<nav class="inhalt" aria-label="Inhalt"><b>In diesem Teil</b><a href="#l3-teil-1">Die Beobachtung</a><a href="#l3-teil-2">Drei Verdachte</a><a href="#l3-teil-3">Prüfen</a><a href="#l3-teil-4">Abruf</a><a href="#l3-teil-5">Quellen</a></nav>
+<h2 id="l3-teil-1"><small>01 · Die Beobachtung</small>Was ihr gesehen habt</h2>
+<p>Der Heizkörper im Schlafzimmer scheint weiterzuheizen, obwohl sein Griff zu ist und eigentlich Sparzeit wäre.<a class="hochz" href="#l3-q1">[1]</a> Warm wird ein Heizkörper nur, wenn <strong>zwei Dinge gleichzeitig</strong> stimmen:</p>
+<div class="regel"><b>Bedingung A · Der Kessel läuft.</b> Das ist Regel 1 aus Lektion 1: kein Kessel, kein warmes Wasser.</div>
+<div class="regel"><b>Bedingung B · Das Ventil lässt durch.</b> Der Griff steuert einen kleinen Stift im Ventil. Ist der Stift ganz eingedrückt, fließt nichts.<a class="hochz" href="#l3-q3">[3]</a></div>
+<div class="und" data-und><div class="und-bild"></div><div class="schalter"><button type="button" data-schalter="a">A · Kessel läuft</button><button type="button" data-schalter="b">B · Ventil lässt durch</button></div><p class="urteil" aria-live="polite"></p><p class="klein">Schaltet A und B an und aus. Warm wird es nur, wenn beide an sind.</p></div>
+<p>Jeder Verdacht muss also erklären, warum <em>beide</em> Bedingungen gleichzeitig erfüllt sind.</p>
+
+<h2 id="l3-teil-2"><small>02 · Drei Verdachte</small>Wer war es?</h2>
+<table>
+<tr><th>Verdacht</th><th>Woran ihr es merkt</th><th>Was hilft</th></tr>
+<tr><td><b>Der Kessel läuft nachts</b><br><span class="klein">erklärt Bedingung A</span></td><td>Sparzeit heißt nicht „aus“. Der Chef will nachts 17 °C. Fällt das Wohnzimmer darunter, läuft der Kessel.<a class="hochz" href="#l3-q2">[2]</a> Ihr merkt es am Wohnzimmer-Heizkörper: Sein Griff ist ganz offen, er wird warm, sobald der Kessel läuft. (abgeleitet)</td><td>Nichts, das ist gewollt. Es erklärt aber nur das warme Wasser, nicht warum es durch einen geschlossenen Griff kommt.</td></tr>
+<tr><td><b>Der Ventilstift klemmt</b><br><span class="klein">erklärt Bedingung B</span></td><td>Griff auf ✱ oder 0, nach einer Stunde ist der Heizkörper oben noch heiß. Lässt sich ein Heizkörper nicht mehr abstellen, ist oft ein klemmender Ventilstift die Ursache.<a class="hochz" href="#l3-q3">[3]</a><a class="hochz" href="#l3-q4">[4]</a></td><td>Kopf abnehmen, Stift prüfen (siehe Prüfweg). Klemmt er oder schließt das Ventil trotzdem nicht: Vermieter.<a class="hochz" href="#l3-q4">[4]</a></td></tr>
+<tr><td><b>Der Kopf ist verdeckt</b><br><span class="klein">erklärt keins von beiden</span></td><td>Vorhang, Möbel oder Wäsche vor dem Griff. Der Fühler misst dann die gestaute Wärme statt der Raumluft.</td><td>Freiräumen lohnt sich trotzdem. Den warmen Heizkörper erklärt es aber nicht, siehe unten.</td></tr>
+</table>
+<p class="ableitung">Warum der verdeckte Kopf ausscheidet, ist Kairos' eigene Ableitung. Keine der gelesenen Quellen sagt es so. Der Fühler im Kopf dehnt sich bei Wärme aus und drosselt das Ventil.<a class="hochz" href="#l3-q5">[5]</a> Ein verdeckter Kopf sitzt im Wärmestau, hält den Raum für wärmer, als er ist, und schließt <em>früher</em>. Er heizt also eher zu wenig. Und steht der Griff auf ✱ oder 0, spielt es ohnehin keine Rolle, was er misst.</p>
+<div class="regel"><b>Regel 5 · Warm trotz zu heißt: Das Ventil schließt nicht.</b> Dass der Kessel nachts läuft, ist normal. Warm wird der Schlafzimmer-Heizkörper dadurch nur, wenn sein Ventil durchlässt, obwohl es zu sein sollte. (abgeleitet aus Regel 1 und den Quellen [3] und [4])</div>
+
+<h2 id="l3-teil-3"><small>03 · Prüfen</small>Der Prüfweg</h2>
+<p>Geht ihn am Abend nach 22:00 durch, in der Sparzeit. Klickt die Antwort an, die ihr in der Wohnung seht.</p>
+<div class="pruefweg" data-pruefweg>
+  <div class="schritt" data-id="start">
+    <figure class="bild klein-bild" data-bild="griff" data-stufe="0" data-label="Drehgriff auf Stern"></figure><p><b>Schritt 1.</b> Wie steht der Griff im Schlafzimmer?</p>
+    <button data-weiter="stufe">Auf einer Zahl, etwa 2</button><button data-weiter="warten">Auf ✱ oder 0</button>
+  </div>
+  <div class="schritt ende gut" data-id="stufe">
+    <p><b>Kein Fehler.</b> Auf Stufe 2 soll der Heizkörper heizen, solange das Schlafzimmer unter etwa 16 °C liegt.<a class="hochz" href="#l3-q3">[3]</a> Läuft der Kessel, wird er warm, so wie geplant. Soll er nachts ganz ruhen, dreht den Griff auf ✱. Das ist ungefähr 6 °C Frostschutz.<a class="hochz" href="#l3-q5">[5]</a> Danach geht den Prüfweg noch einmal durch.</p>
+  </div>
+  <div class="schritt" data-id="warten">
+    <figure class="bild klein-bild" data-bild="anfassen" data-wo="sz"></figure><p><b>Schritt 2.</b> Wartet eine Stunde. Fasst dann den Heizkörper im Schlafzimmer <em>oben</em> an. Wie fühlt er sich an?</p>
+    <button data-weiter="kalt">Kühl wie die Wand</button><button data-weiter="lau">Lauwarm, angenehm</button><button data-weiter="kessel">Heiß, man zieht die Hand weg</button>
+  </div>
+  <div class="schritt ende gut" data-id="kalt">
+    <p><b>Alles in Ordnung.</b> Das Ventil schließt. Vermutlich war der Heizkörper vorher noch warm von der Heizzeit.</p>
+  </div>
+  <div class="schritt ende gut" data-id="lau">
+    <p><b>Wahrscheinlich normal.</b> In der Projektnotiz steht: Lauwarm ist normal, erst heiß ist ein Fehler.<a class="hochz" href="#l3-q1">[1]</a> Woher die Restwärme kommt, haben wir in keiner Quelle belegt gefunden. Beobachtet es zwei, drei Abende.</p>
+  </div>
+  <div class="schritt" data-id="kessel">
+    <figure class="bild klein-bild" data-bild="anfassen" data-wo="wz"></figure><p><b>Schritt 3.</b> Fasst den Heizkörper im Wohnzimmer an. Sein Griff ist ganz offen, er zeigt euch also, ob der Kessel gerade läuft. (abgeleitet)</p>
+    <button data-weiter="stift">Warm, der Kessel läuft</button><button data-weiter="raetsel">Kalt, der Kessel ruht</button>
+  </div>
+  <div class="schritt ende warn" data-id="raetsel">
+    <p><b>Seltsam.</b> Der Kessel ruht, und trotzdem ist das Schlafzimmer heiß. Das passt nicht zu unseren Regeln. Prüft es an einem zweiten Abend. Bleibt es so, schreibt es Kairos und dem Vermieter.</p>
+  </div>
+  <div class="schritt" data-id="stift">
+    <figure class="bild klein-bild" data-bild="stift"></figure><p><b>Schritt 4.</b> Verdacht: Das Ventil schließt nicht. Dreht den Griff auf die höchste Stufe und schraubt den Kopf ab. Das geht oft mit der Hand, sonst mit einem Tuch und einer Zange.<a class="hochz" href="#l3-q4">[4]</a> Drückt den Stift mit dem Finger hinein. Was passiert?</p>
+    <button data-weiter="klemmt">Er bewegt sich nicht</button><button data-weiter="federt">Er geht rein und kommt zurück</button>
+  </div>
+  <div class="schritt ende schlecht" data-id="klemmt">
+    <p><b>Der Ventilstift klemmt.</b> Ein gesunder Stift lässt sich mit wenig Kraft hineindrücken und kommt von selbst wieder heraus.<a class="hochz" href="#l3-q4">[4]</a> Weiter geht es mit Zange, Hammer oder Spray. In einer Mietwohnung ist das Sache des Vermieters. (Urteil von Kairos) Kopf wieder aufschrauben und Bescheid geben.</p>
+  </div>
+  <div class="schritt ende schlecht" data-id="federt">
+    <p><b>Der Stift ist frei, der Kopf drückt nicht richtig.</b> Dann liegt es vermutlich am Thermostatkopf. Vermieter Bescheid geben. Einen Kopf tauschen dürftet ihr in der Mietwohnung auch selbst.<a class="hochz" href="#l3-q3">[3]</a> Fragt aber vorher, ob der Vermieter es ohnehin erledigt.</p>
+  </div>
+  <button class="neu" type="button">Noch einmal von vorn</button>
+</div>
+<div class="kasten">
+  <h3>Was ihr dem Vermieter schreibt</h3>
+  <p>„Der Heizkörper im Schlafzimmer wird heiß, obwohl das Thermostat auf ✱ steht, auch nach einer Stunde noch. Der Ventilstift [klemmt / federt zurück]. Bitte das Ventil oder den Thermostatkopf prüfen lassen.“</p>
+</div>
+
+<h2 id="l3-teil-4"><small>04 · Abruf</small>Erst antworten, dann nachsehen</h2>
+<p class="klein">Wer bei Lektion 2 vorgelesen hat, antwortet jetzt. Frage 6 stammt aus Lektion 2.</p>
+<div class="punkte"></div>
+
+<div class="frage" data-richtig="1">
+  <p>1. Sparzeit, 23 Uhr. Im Wohnzimmer sind 16,5 °C. Läuft der Kessel?</p>
+  <button>Nein, nachts ist er ganz aus</button><button>Ja, das Wohnzimmer ist zu kalt</button><button>Nur wenn das Schlafzimmer friert</button>
+  <div class="rueck" data-gut="Genau. Sparzeit heißt 17 °C, nicht aus. Der Chef ruft den Kessel." data-falsch="Der Chef will auch nachts 17 °C. Liegt das Wohnzimmer darunter, läuft der Kessel."></div>
+</div>
+
+<div class="frage" data-richtig="0">
+  <p>2. Griff auf ✱. Nach einer Stunde ist der Heizkörper oben heiß. Was heißt das?</p>
+  <button>Das Ventil schließt nicht richtig</button><button>Der Kessel ist falsch eingestellt</button><button>Der Kopf ist vom Vorhang verdeckt</button>
+  <div class="rueck" data-gut="Richtig, Regel 5. Dass der Kessel läuft, ist normal. Durch ein geschlossenes Ventil dürfte aber nichts kommen." data-falsch="Der Kessel darf laufen. Heiß wird es nur, wenn das Ventil trotz ✱ durchlässt."></div>
+</div>
+
+<div class="frage" data-richtig="2">
+  <p>3. Warum erklärt ein verdeckter Kopf den heißen Heizkörper nicht?</p>
+  <button>Er misst kälter und öffnet weiter</button><button>Er hat mit dem Ventil nichts zu tun</button><button>Er misst wärmer und schließt früher</button>
+  <div class="rueck" data-gut="Genau. Im Wärmestau glaubt der Kopf, der Raum sei warm, und drosselt eher zu früh." data-falsch="Der Kopf sitzt im Wärmestau. Er hält den Raum für wärmer und schließt früher, nicht später."></div>
+</div>
+
+<div class="frage" data-richtig="1">
+  <p>4. Woran seht ihr abends am schnellsten, ob der Kessel läuft?</p>
+  <button>Am Heizkörper im Schlafzimmer</button><button>Am Heizkörper im Wohnzimmer</button><button>An der Uhrzeit auf dem Chef</button>
+  <div class="rueck" data-gut="Ja. Sein Griff ist ganz offen (Regel 2). Er ist warm, sobald der Kessel läuft." data-falsch="Am Wohnzimmer-Heizkörper. Sein Griff ist ganz offen, er zeigt also direkt, was der Kessel tut."></div>
+</div>
+
+<div class="frage" data-richtig="2">
+  <p>5. Der Stift lässt sich nicht hineindrücken. Was tut ihr?</p>
+  <button>Mit dem Hammer kräftig draufklopfen</button><button>Den Griff fest auf Stufe 5 drehen</button><button>Kopf drauf und Vermieter fragen</button>
+  <div class="rueck" data-gut="Richtig. In einer Mietwohnung ist das Ventil Sache des Vermieters." data-falsch="Kopf wieder aufschrauben und dem Vermieter Bescheid geben. Am Ventil selbst arbeitet ihr in der Mietwohnung nicht."></div>
+</div>
+
+<div class="frage" data-richtig="0">
+  <p>6. Aus Lektion 2: Ihr lüftet morgens das Schlafzimmer. Was gilt?</p>
+  <button>Fenster weit auf, Tür bleibt zu</button><button>Fenster kippen, Tür bleibt offen</button><button>Tür weit auf, Fenster bleibt zu</button>
+  <div class="rueck" data-gut="Genau: 5–10 Minuten weit auf, Tür zu. Dann merkt auch der Chef nichts (Regel 4)." data-falsch="Weit auf und die Tür zu, 5–10 Minuten. Kippen kühlt die Wand aus."></div>
+</div>
+
+<div class="lage" data-lage="3"></div>
+
+<div class="kasten">
+  <h3>Zum Lesen danach</h3>
+  <p>Lest gemeinsam die Seite der Verbraucherzentrale in einfacher Sprache: <a href="https://www.verbraucherzentrale.de/de-x-simple/wissen/energie/heizen-und-warmwasser/heizkosten-sparen-thermostat-richtig-einstellen-und-thermostat-wechseln-7940">„Thermostat richtig einstellen und Thermostat wechseln“</a>. Sie erklärt das Ventil, die Stufen und den Tausch in der Mietwohnung. Wer den Stift genauer sehen will, liest danach den Artikel von <a href="https://www.oekotest.de/freizeit-technik/Heizungsthermostat-klemmt-Was-tun_16170_1.html">ÖKO-TEST „Heizungsthermostat klemmt: Was tun?“</a>.</p>
+</div>
+<div class="kasten">
+  <h3>Fragt nach</h3>
+  <p>Schreibt Kairos, wo ihr im Prüfweg gelandet seid. Das Ergebnis kommt in die Projektnotiz, und falls der Vermieter ran muss, formulieren wir die Nachricht zusammen.</p>
+</div>
+
+<p>Spickzettel zum Ausdrucken: <a href="#spickzettel">Die Anlage auf einen Blick</a> (jetzt mit dem Fall Schlafzimmer)</p>
+
+<div class="geschafft"><b>Lektion 3 geschafft ✓</b><span class="quizstand" data-quizstand></span><a class="los" href="#abschluss">Zum Abschluss →</a><div class="nebenwege"><a href="#lektion-2">← Lektion 2</a> · <a href="#spickzettel">Spickzettel</a></div></div>
+
+<h2 id="l3-teil-5"><small>Quellen</small>Woher das stammt</h2>
+<ol class="quellen">
+  <li id="l3-q1"><span>Projektnotiz „Heizphasen für Sophies Wohnung einrichten“</span>, Stand 14.12.2026: die Beobachtung im Schlafzimmer und der Test „nach einer Stunde oben anfassen, lauwarm ist normal, heiß ist ein Fall für den Vermieter“. Ungeprüft.</li>
+  <li id="l3-q2"><a href="https://manualslib.com/manual/1089099/Junkers-Tr-100.html?page=7">Junkers TR 100, Bedienungsanleitung</a>, S. 5–12: Heiz- und Spartemperatur. Dazu Lektion 1, Regel 1.</li>
+  <li id="l3-q3"><a href="https://www.verbraucherzentrale.de/de-x-simple/wissen/energie/heizen-und-warmwasser/heizkosten-sparen-thermostat-richtig-einstellen-und-thermostat-wechseln-7940">Verbraucherzentrale: Thermostat richtig einstellen und Thermostat wechseln</a>, Stand 27.03.2024, gelesen am 14.12.2026: Heizkörper wird nach dem Abdrehen nicht kalt, Fehler beim Ventil, Stift hineindrücken, sonst Fachbetrieb; Stufen 1–5 ≈ 12–28 °C; Thermostat tauschen in der Mietwohnung.</li>
+  <li id="l3-q4"><a href="https://www.oekotest.de/freizeit-technik/Heizungsthermostat-klemmt-Was-tun_16170_1.html">ÖKO-TEST: Heizungsthermostat klemmt: Was tun?</a>, 04.03.2026, gestützt auf co2online, gelesen am 14.12.2026: oft ein klemmender Ventilstift; Kopf auf höchster Stufe abschrauben; der Stift lässt sich mit wenig Kraft hineindrücken und kommt von selbst zurück; sonst Fachkraft.</li>
+  <li id="l3-q5"><a href="https://www.co2online.de/energie-sparen/heizenergie-sparen/thermostate/heizungsthermostat-funktionsweise/">co2online: Heizungsthermostat, Funktionsweise und Aufbau</a>, gelesen am 14.12.2026 (nur teilweise wörtlich): Flüssigkeit im Kopf dehnt sich bei Wärme aus; Stern ≈ 6 °C.</li>
+</ol>
+
+
+
+
+
+</section>
+<section class="abschluss" id="abschluss">
+<div class="klein">Abschluss</div>
+<h1>Geschafft.<br><em>Ihr kennt jetzt den Heizkreis.</em></h1>
+<p class="sieg">Was ihr könnt, steckt in fünf Regeln. Sagt sie euch gegenseitig auf, bevor ihr nachlest.</p>
+<details class="kasten"><summary><b>Die fünf Regeln zum Nachsehen</b></summary><ol><li>Regel 1 · Kein Kessel, kein warmes Wasser.</li><li>Regel 2 · Im Wohnzimmer bleibt der Griff ganz offen.</li><li>Regel 3 · Das Wohnzimmerfenster weckt die ganze Wohnung.</li><li>Regel 4 · Jedes andere Fenster bleibt unter sich, solange die Tür zu ist.</li><li>Regel 5 · Warm trotz zu heißt: Das Ventil schließt nicht.</li></ol></details>
+<h2><small>Euer Stand</small>Die drei Quizze</h2>
+<table><tr><th>Lektion</th><th>richtig</th></tr><tr><td>Lektion 1</td><td data-quiz="lektion-1">–</td></tr><tr><td>Lektion 2</td><td data-quiz="lektion-2">–</td></tr><tr><td>Lektion 3</td><td data-quiz="lektion-3">–</td></tr></table>
+<p class="klein">Fehlt noch etwas? Geht zurück und versucht es noch einmal; nach ein paar Tagen sitzt es besser.</p>
+<h2><small>Weiter im Alltag</small>Was ihr jetzt nutzt</h2>
+
+<div class="kasten"><h3>Heizkompass</h3><p>Das Nachschlagewerk mit allen Einstellungen. <a href="heizkompass.html">Öffnen</a></p></div>
+<div class="kasten"><h3>Noch offen</h3><p>Geht den Prüfweg aus Lektion 3 an einem Abend nach 22:00 und erzählt Kairos, wo ihr gelandet seid. Fragen dürft ihr jederzeit.</p></div>
+<div class="geschafft"><b>Ende des Lernpfads</b><span class="quizstand"></span><a class="los" href="#lektion-1">Von vorn</a><div class="nebenwege"><a href="#lektion-3">← Lektion 3</a> · <a href="#spickzettel">Spickzettel</a></div></div>
+</section>
+<section class="spickzettel" id="spickzettel">
+<div class="klein">Heizkreis · Spickzettel · Stand 15.12.2026</div>
+<h1>Die Anlage <em>auf einen Blick</em></h1>
+
+<nav class="inhalt" aria-label="Inhalt"><b>In diesem Teil</b><a href="#sz-teil-1">Die zwei Regeln</a><a href="#sz-teil-2">Einstellungen</a><a href="#sz-teil-3">Startwerte</a><a href="#sz-teil-4">Lüften</a><a href="#sz-teil-5">Fehlersuche</a><a href="#sz-teil-6">Glossar</a></nav>
+<h2 id="sz-teil-1"><small>Die zwei Regeln</small>Wer schaltet</h2>
+<div class="regel"><b>1 · Kein Kessel, kein warmes Wasser.</b> Ob geheizt wird, entscheidet nur der Chef, nach dem Wohnzimmer.</div>
+<div class="regel"><b>2 · Wohnzimmer-Griff ganz offen.</b> Sonst wird der Chef nie zufrieden, der Kessel läuft weiter.</div>
+
+<h2 id="sz-teil-2"><small>Einstellungen</small>Der Chef (TR 100)</h2>
+<figure class="bild" data-bild="regler" data-label="Der Wandregler TR 100 im Wohnzimmer"></figure>
+<table>
+<tr><th></th><th>ab</th><th>Chef will</th></tr>
+<tr><td>Heizzeit</td><td>06:40</td><td>20 °C</td></tr>
+<tr><td>Sparzeit</td><td>22:00</td><td>17 °C</td></tr>
+</table>
+<span class="quelle">Projektnotiz „Heizphasen für Sophies Wohnung einrichten“</span>
+
+<h2 id="sz-teil-3"><small>Startwerte</small>Die Wasserhähne</h2>
+<div data-bild="skala"></div>
+<table>
+<tr><th>Raum</th><th>Griff</th><th>etwa</th></tr>
+<tr><td>Wohnzimmer</td><td>ganz offen (5)</td><td>Chef misst hier</td></tr>
+<tr><td>Küche mit Bad</td><td>3</td><td>20 °C</td></tr>
+<tr><td>Schlafzimmer, Flur, Toilette</td><td>2</td><td>16 °C</td></tr>
+</table>
+<span class="quelle">Die Zahl am Strich zeigt die Stufe. Nachstellen erst nach 2–3 Tagen, um eine halbe Stufe. Projektnotiz; Stufen nach Verbraucherzentrale, je nach Hersteller etwas anders.</span>
+
+<h2 id="sz-teil-4"><small>Lüften</small>Der Lüftplan</h2>
+<div class="regel"><b>3 · Das Wohnzimmerfenster weckt die ganze Wohnung.</b> Kessel an, alle offenen Hähne heizen mit. Dort nur kurz.</div>
+<div class="regel"><b>4 · Andere Fenster bleiben unter sich,</b> solange die Tür zu ist.</div>
+<table>
+<tr><th>Raum</th><th>Wann</th><th>Wie</th></tr>
+<tr><td>Schlafzimmer</td><td>nach dem Aufstehen, vor dem Schlafen</td><td rowspan="2">5–10 Min. weit auf, Tür zu</td></tr>
+<tr><td>Küche mit Bad</td><td>beim und nach Duschen oder Kochen</td></tr>
+<tr><td>Wohnzimmer</td><td>2–3-mal am Tag</td><td>etwa 5 Min. weit auf</td></tr>
+</table>
+<span class="quelle">Nie kippen. Luftfeuchte 40–60 %. Umweltbundesamt „Wie lüfte ich richtig?“; Regel 3 und 4 abgeleitet.</span>
+
+<h2 id="sz-teil-5"><small>Fehlersuche</small>Warm, obwohl zu</h2>
+<div class="regel"><b>5 · Warm trotz zu heißt: Das Ventil schließt nicht.</b> Kessel nachts an ist normal: Sparzeit heißt 17 °C, nicht aus.</div>
+<table>
+<tr><th></th><th>Prüfen</th><th>Ergebnis</th></tr>
+<tr><td>1</td><td>Griff im Schlafzimmer auf ✱ oder 0?</td><td>auf einer Zahl: kein Fehler</td></tr>
+<tr><td>2</td><td>nach 1 Stunde oben anfassen</td><td>kühl, lauwarm: gut · heiß: weiter</td></tr>
+<tr><td>3</td><td>Wohnzimmer-Heizkörper anfassen</td><td>warm: Kessel läuft, weiter</td></tr>
+<tr><td>4</td><td>Kopf ab, Stift drücken</td><td>klemmt oder federt: Vermieter</td></tr>
+</table>
+<span class="quelle">Ein verdeckter Kopf erklärt es nicht, er schließt eher früher. Verbraucherzentrale, ÖKO-TEST (nach co2online), Projektnotiz; Regel 5 und Schritt 3 abgeleitet.</span>
+
+<h2 id="sz-teil-6"><small>Glossar</small>Unsere Wörter</h2>
+<dl class="wort">
+<dt>Chef</dt><dd>Wandregler TR 100 im Wohnzimmer. Misst nur dort, schaltet den Kessel. <span class="nicht">Nicht: Thermostat.</span></dd>
+<dt>Kessel</dt><dd>Therme CERASTAR. Macht Wasser heiß und pumpt, wenn der Chef will.</dd>
+<dt>Wasserhahn</dt><dd>Drehgriff (Thermostatkopf) am Heizkörper. Fühlt nur seinen Raum. <span class="nicht">Nicht: Regler.</span></dd>
+<dt>Heizzeit · Sparzeit</dt><dd>Heizbeginn bis Sparbeginn: 20 °C. Nachts und mit der gelben Taste: 17 °C.</dd>
+<dt>Zuhause-Tag · Bürotag</dt><dd>Zuhause: nichts drücken. Büro: beim Gehen und Heimkommen die gelbe Taste.</dd>
+<dt>Stoßlüften</dt><dd>Fenster ganz auf, kurz, im Winter etwa 5 Minuten. <span class="nicht">Nicht: Kippen.</span></dd>
+<dt>Ventilstift</dt><dd>Stift im Ventil unter dem Griff. Eingedrückt heißt zu. Gesund: geht leicht rein, kommt von selbst zurück.</dd>
+<dt>✱ Frostschutz</dt><dd>Unter Stufe 1, etwa 6 °C. Der Heizkörper bleibt aus, bis der Raum darunter fällt.</dd>
+</dl>
+
+<p class="klein">Aus <a href="#lektion-1">Lektion 1 · Wer steuert was?</a>, <a href="#lektion-2">Lektion 2 · Was beim Lüften passiert</a> und <a href="#lektion-3">Lektion 3 · Der Fall Schlafzimmer</a></p>
+
+<div class="geschafft"><b>Spickzettel</b><span class="quizstand"></span><a class="los" href="#lektion-1" data-zurueck>← Zurück zur Lektion</a></div></section>
+<script>
+// Heizkreis – Bilder für alle Lektionen. Die Zeichnungen von Wandregler, Drehgriff und die Bildchen
+// Therme und die Bildchen Chef, Kessel, Hahn stammen unverändert aus dem Heizkompass (Heizkompass,
+// nach Fotos vom 13. und 14.12.2026). Danach folgen die Skizzen, die nur der Kurs braucht.
+// Ein Element mit data-bild="griff|regler|kette|skala|grundriss|fenster|anfassen|stift" bekommt seine Zeichnung,
+// eines mit data-icon="chef|kessel|hahn" sein Bildchen. Läuft vor heizkreis.js.
+{
+const W = {heizbeginn: '06:40', sparbeginn: '22:00', heizen: 20, sparen: 17};
+const uhrText = () => W.heizbeginn;
+const DEFS = `<defs>
+  <linearGradient id="gWand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EC"/><stop offset="1" stop-color="#EAE4D9"/></linearGradient>
+  <linearGradient id="gGehL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EEE0"/><stop offset="1" stop-color="#E5DECA"/></linearGradient>
+  <linearGradient id="gGehR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F1E4"/><stop offset="1" stop-color="#E8E2CE"/></linearGradient>
+  <linearGradient id="gNische" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DED6C1"/><stop offset=".25" stop-color="#E8E1CF"/><stop offset="1" stop-color="#EEE8D9"/></linearGradient>
+  <linearGradient id="gLCD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B2A4"/><stop offset=".3" stop-color="#BAC3B5"/><stop offset="1" stop-color="#C6CEC1"/></linearGradient>
+  <radialGradient id="gKnopf" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#D4CEC1"/><stop offset=".62" stop-color="#B6AFA0"/><stop offset="1" stop-color="#9C9585"/></radialGradient>
+  <linearGradient id="gSteg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDD7CA"/><stop offset=".45" stop-color="#C8C1B2"/><stop offset="1" stop-color="#A39C8C"/></linearGradient>
+  <radialGradient id="gKnopfW" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#EDEBE6"/><stop offset="1" stop-color="#CFCBC3"/></radialGradient>
+  <linearGradient id="gStegW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FBFAF7"/><stop offset=".5" stop-color="#E9E6E0"/><stop offset="1" stop-color="#C6C2BA"/></linearGradient>
+  <radialGradient id="gMetall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8E9498"/><stop offset=".65" stop-color="#4D5357"/><stop offset="1" stop-color="#32373A"/></radialGradient>
+  <radialGradient id="gTaste" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#E4E1DA"/><stop offset=".7" stop-color="#C4C1B9"/><stop offset="1" stop-color="#A8A59D"/></radialGradient>
+  <linearGradient id="gGrau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8C4BC"/><stop offset=".55" stop-color="#ABA79F"/><stop offset="1" stop-color="#8E8A82"/></linearGradient>
+  <linearGradient id="gGelb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE566"/><stop offset=".5" stop-color="#F4D027"/><stop offset="1" stop-color="#DCB412"/></linearGradient>
+  <radialGradient id="gGlutGelb"><stop offset="0" stop-color="#FFE45C"/><stop offset=".35" stop-color="#FFC21A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC21A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlutRot"><stop offset="0" stop-color="#FF6A4D"/><stop offset=".35" stop-color="#F0301E" stop-opacity=".7"/><stop offset="1" stop-color="#F0301E" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlutGruen"><stop offset="0" stop-color="#B8FF8C"/><stop offset=".4" stop-color="#58E03C" stop-opacity=".7"/><stop offset="1" stop-color="#58E03C" stop-opacity="0"/></radialGradient>
+  <!-- Therme -->
+  <linearGradient id="gTherme" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F0EC"/><stop offset="1" stop-color="#E1DFD9"/></linearGradient>
+  <linearGradient id="gModul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F3EF"/><stop offset="1" stop-color="#E4E2DC"/></linearGradient>
+  <linearGradient id="gLCD2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DA66A"/><stop offset=".25" stop-color="#B6BF7E"/><stop offset="1" stop-color="#A3AD6C"/></linearGradient>
+  <linearGradient id="gWippe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE04A"/><stop offset=".5" stop-color="#F2C81C"/><stop offset="1" stop-color="#D9AC0C"/></linearGradient>
+  <!-- Thermostatkopf -->
+  <linearGradient id="gZyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFCBC2"/><stop offset=".18" stop-color="#F2F0EB"/><stop offset=".42" stop-color="#FAF9F6"/><stop offset=".8" stop-color="#DAD6CD"/><stop offset="1" stop-color="#B9B4A9"/></linearGradient>
+  <linearGradient id="gKappe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9E6DF"/><stop offset="1" stop-color="#C9C4BA"/></linearGradient>
+  <linearGradient id="gHk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EFEBE3"/><stop offset="1" stop-color="#E2DDD2"/></linearGradient>
+  <filter id="fPutz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7"/><feDiffuseLighting lighting-color="#FBF7F0" surfaceScale="1.4"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+  <filter id="fSchatten" x="-6%" y="-6%" width="116%" height="122%"><feDropShadow dx="1.4" dy="2.4" stdDeviation="2.2" flood-color="#4A3A20" flood-opacity=".3"/></filter>
+  <filter id="fWeich" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+</defs>`;
+/* ===== Zeichenhilfen ===== */
+const r2 = n => +n.toFixed(2);
+const P = (cx, cy, r, w) => [r2(cx + r * Math.sin(w * Math.PI / 180)), r2(cy - r * Math.cos(w * Math.PI / 180))];
+const SCHRIFT = 'font-family="Helvetica Neue,Arial,Liberation Sans,sans-serif" fill="#47433D"';
+const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 9}" text-anchor="${o.a || 'middle'}"${o.b ? ' font-weight="700"' : ''} ${SCHRIFT}>${t}</text>`;
+const HALO = ring => `<g class="halo" fill="none" stroke="#F28C6B"><g stroke-width="9" stroke-opacity=".28">${ring}</g><g stroke-width="2.6">${ring}</g></g>`;
+
+const SEG = {0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'};
+function ziffer(x, y, w, h, t, an, farbe = '#24303A', aus = .035) {
+  const H = (yy) => [[x + t * .6, yy], [x + t * 1.1, yy - t / 2], [x + w - t * 1.1, yy - t / 2], [x + w - t * .6, yy], [x + w - t * 1.1, yy + t / 2], [x + t * 1.1, yy + t / 2]];
+  const V = (xx, y0, y1) => [[xx, y0 + t * .6], [xx + t / 2, y0 + t * 1.1], [xx + t / 2, y1 - t * 1.1], [xx, y1 - t * .6], [xx - t / 2, y1 - t * 1.1], [xx - t / 2, y0 + t * 1.1]];
+  const s = {a: H(y + t / 2), g: H(y + h / 2), d: H(y + h - t / 2), f: V(x + t / 2, y, y + h / 2), b: V(x + w - t / 2, y, y + h / 2), e: V(x + t / 2, y + h / 2, y + h), c: V(x + w - t / 2, y + h / 2, y + h)};
+  return Object.entries(s).map(([k, p]) => `<polygon points="${p.map(([a, b]) => r2(a) + ',' + r2(b)).join(' ')}" fill="${farbe}" fill-opacity="${an.includes(k) ? .9 : aus}"/>`).join('');
+}
+function anzeige(zeit) {
+  const h = 22.6, w = 16, t = 2.8, g = 3.4, cw = 5, x0 = 56.6, y0 = 42.3;
+  const z = zeit.replace(':', '');
+  let x = x0, out = '';
+  [...z].forEach((c, i) => {
+    out += ziffer(x, y0, w, h, t, i === 0 && c === '0' ? '' : SEG[c]);
+    x += w + g;
+    if (i === 1) { out += `<rect x="${r2(x)}" y="${r2(y0 + h * .28)}" width="${t}" height="${t}" fill="#24303A" fill-opacity=".86"/><rect x="${r2(x)}" y="${r2(y0 + h * .66)}" width="${t}" height="${t}" fill="#24303A" fill-opacity=".86"/>`; x += cw + g; }
+  });
+  return out;
+}
+/* Drehknopf mit Griffsteg; w = Winkel im Uhrzeigersinn ab 12 Uhr; stil 'weiss' für die Therme */
+function knopf(cx, cy, r, w, bw, zeiger, stil) {
+  const weiss = stil === 'weiss';
+  const bl = r * .9, k = r * .09;
+  const steg = `M${r2(cx - bw / 2)} ${r2(cy - bl + bw / 2)} Q${r2(cx - bw / 2 - k)} ${cy} ${r2(cx - bw / 2)} ${r2(cy + bl - bw / 2)} A${bw / 2} ${bw / 2} 0 0 0 ${r2(cx + bw / 2)} ${r2(cy + bl - bw / 2)} Q${r2(cx + bw / 2 - k)} ${cy} ${r2(cx + bw / 2)} ${r2(cy - bl + bw / 2)} A${bw / 2} ${bw / 2} 0 0 0 ${r2(cx - bw / 2)} ${r2(cy - bl + bw / 2)}Z`;
+  const zy = r2(cy - bl + bw * .62);
+  const spitze = zeiger === 'metall'
+    ? `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .5)}" fill="#D3CFC6"/><circle cx="${cx}" cy="${zy}" r="${r2(bw * .4)}" fill="url(#gMetall)"/><circle cx="${r2(cx - bw * .13)}" cy="${r2(zy - bw * .13)}" r="${r2(bw * .1)}" fill="#fff" opacity=".45"/>`
+    : zeiger === 'gelb'
+    ? `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .42)}" fill="#F3D22B" stroke="#C7A50E" stroke-width=".5"/><circle cx="${r2(cx - bw * .12)}" cy="${r2(zy - bw * .12)}" r="${r2(bw * .12)}" fill="#fff" opacity=".5"/>`
+    : `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .26)}" fill="#ECEAE4" stroke="#8F8A80" stroke-width=".5"/>`;
+  return `<circle cx="${r2(cx + .9)}" cy="${r2(cy + 1.8)}" r="${r2(r + .5)}" fill="#3A2E1A" opacity="${weiss ? .2 : .28}" filter="url(#fWeich)"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${weiss ? 'gKnopfW' : 'gKnopf'})" stroke="${weiss ? '#B5B0A6' : '#8A8374'}" stroke-width=".7"/>
+  <circle cx="${cx}" cy="${cy}" r="${r2(r - 1.3)}" fill="none" stroke="#fff" stroke-opacity="${weiss ? .6 : .22}" stroke-width=".8"/>
+  <g transform="rotate(${r2(w)} ${cx} ${cy})">
+    <path d="${steg}" fill="#2E2414" opacity="${weiss ? .16 : .22}" transform="translate(1.1 1.3)"/>
+    <path d="${steg}" fill="url(#${weiss ? 'gStegW' : 'gSteg'})" stroke="${weiss ? '#B8B3A9' : '#968F7F'}" stroke-width=".5"/>
+    ${spitze}
+  </g>`;
+}
+function bogen(cx, cy, r, von, bis, sw = .9, farbe = '#5A564F') {
+  const [x1, y1] = P(cx, cy, r, von), [x2, y2] = P(cx, cy, r, bis);
+  return `<path d="M${x1} ${y1} A${r} ${r} 0 ${bis - von > 180 ? 1 : 0} 1 ${x2} ${y2}" fill="none" stroke="${farbe}" stroke-width="${sw}"/>`;
+}
+function strich(cx, cy, r, w, l, sw = .9) {
+  const [x1, y1] = P(cx, cy, r, w), [x2, y2] = P(cx, cy, r + l, w);
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5A564F" stroke-width="${sw}" stroke-linecap="round"/>`;
+}
+function lampe(x, y, an, farbe) {
+  return an
+    ? `<circle cx="${x}" cy="${y}" r="9" fill="url(#gGlut${farbe})"/><circle cx="${x}" cy="${y}" r="2.3" fill="${farbe === 'Rot' ? '#FFD2C4' : '#FFF4BF'}"/>`
+    : `<circle cx="${x}" cy="${y}" r="2.1" fill="#262420"/><circle cx="${r2(x - .6)}" cy="${r2(y - .6)}" r=".6" fill="#fff" opacity=".35"/>`;
+}
+
+/* ===== Wandregler TR 100 nach Foto vom 14.12.2026 =====
+   Leuchten laut Anleitung: Dauerheizen rot, Sparbetrieb gelb, „Ein“ bei Heizen rot (aus im Sparbetrieb) */
+const RING = {
+  gelb: '<ellipse cx="333.4" cy="43.6" rx="24" ry="21"/>',
+  grau: '<ellipse cx="292.6" cy="43.6" rx="24" ry="21"/>',
+  heizen: '<circle cx="311.7" cy="144.5" r="49"/>',
+  sparen: '<circle cx="191.1" cy="163.9" r="31.5"/>',
+  uhr: '<rect x="38" y="25" width="180" height="80" rx="12"/><circle cx="49.8" cy="163.5" r="31"/>',
+  links: '<circle cx="49.8" cy="163.5" r="31"/>'
+};
+function regler(o = {}) {
+  const hl = [].concat(o.hl || []), led = [].concat(o.led || []);
+  const hz = o.heizen ?? W.heizen, sp = o.sparen ?? W.sparen, lk = o.links ?? -12;
+  const ring = hl.map(k => RING[k] || '').join('');
+  const L = {sx: 49.8, sy: 163.5}, S = {x: 191.1, y: 163.9}, H = {x: 311.7, y: 144.5};
+  return `<svg viewBox="0 0 392 210" role="img" aria-label="${o.label || 'Der Wandregler im Wohnzimmer'}">
+  <rect width="392" height="210" fill="url(#gWand)"/>
+  <rect width="392" height="210" filter="url(#fPutz)" opacity=".4"/>
+  <g filter="url(#fSchatten)">
+    <rect x="6" y="8" width="228.5" height="186.4" rx="4" fill="url(#gGehL)"/>
+    <rect x="236.4" y="9.6" width="150" height="194.6" rx="4" fill="url(#gGehR)"/>
+  </g>
+  <rect x="6.3" y="8.3" width="227.9" height="185.8" rx="3.8" fill="none" stroke="#D3CAB3" stroke-width=".6"/>
+  <rect x="236.7" y="9.9" width="149.4" height="194" rx="3.8" fill="none" stroke="#D3CAB3" stroke-width=".6"/>
+  <path d="M7.4 190 V12 Q7.4 9.2 10.2 9.2 H230" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+  <path d="M237.8 200 V14 Q237.8 10.8 240.6 10.8 H382" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+  <rect x="11" y="14.6" width="166.7" height="89.2" rx="3" fill="url(#gNische)"/>
+  <path d="M12 104.2 H176.7" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>
+  <rect x="44.2" y="32.4" width="106" height="41.8" rx="1.6" fill="#8F928A"/>
+  <rect x="46.2" y="34.3" width="102" height="38" rx="1" fill="url(#gLCD)"/>
+  <path d="M46.6 35 H147.8" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>
+  ${anzeige(o.uhr || uhrText())}
+  <rect x="181" y="28.7" width="29.6" height="68.7" rx="14.8" fill="#8D8A83" stroke="#6E6B65" stroke-width=".6"/>
+  <rect x="183.4" y="52" width="24.8" height="22" fill="#A19E97"/>
+  <circle cx="195.8" cy="41.6" r="12.1" fill="url(#gTaste)" stroke="#7E7B74" stroke-width=".5"/>
+  <circle cx="195.8" cy="84.5" r="12.1" fill="url(#gTaste)" stroke="#7E7B74" stroke-width=".5"/>
+  <path d="M195.8 36.6 V46.6 M190.8 41.6 H200.8" stroke="#45433E" stroke-width="1.2"/>
+  <path d="M190.8 84.5 H200.8" stroke="#45433E" stroke-width="1.2"/>
+  <rect x="222.3" y="53.1" width="3.6" height="17.5" rx=".6" fill="#3A3732"/>
+  ${bogen(L.sx, L.sy, 27, -2, 56)}${strich(L.sx, L.sy, 27, -2, -4.5)}${strich(L.sx, L.sy, 27, 26, 4)}${strich(L.sx, L.sy, 27, 56, 4)}
+  ${txt(29.5, 131.6, 'Uhr stellen', {a: 'start'})}${txt(68.5, 139.8, 'Heizbeginn', {a: 'start'})}${txt(78.5, 150.6, 'Sparbeginn', {a: 'start'})}
+  ${knopf(L.sx, L.sy, 22.6, lk, 7.6, 'stift')}
+  ${bogen(S.x, S.y, 25.6, -90, 135)}
+  ${[-90, -45, 0, 45, 90].map(w => strich(S.x, S.y, 25.6, w, 3.6)).join('')}${strich(S.x, S.y, 25.6, 135, 3)}
+  ${txt(159.6, 166.6, 'Aus', {a: 'end', b: 1})}${txt(165, 144.6, '10')}${txt(191.4, 132.6, '15°C', {b: 1})}${txt(218, 145.2, '20')}${txt(222.6, 167, '25', {a: 'start'})}${txt(215.8, 190.2, '30', {a: 'start'})}
+  ${txt(170.4, 186.6, 'Spartemperatur', {a: 'end'})}
+  ${knopf(S.x, S.y, 21.6, (sp - 15) * 9, 7.2, 'gelb')}
+  ${lampe(258.1, 36.5, led.includes('grau'), 'Rot')}${lampe(368.2, 37.5, led.includes('gelb'), 'Gelb')}
+  ${txt(257.6, 50.7, 'Ein')}${txt(368.2, 51.9, 'Ein')}
+  <ellipse cx="313.4" cy="46.2" rx="39.5" ry="16.4" fill="#3A2E1A" opacity=".25" filter="url(#fWeich)"/>
+  <path d="M311.7 27.5 A39 16.1 0 0 0 311.7 59.7Z" fill="url(#gGrau)" stroke="#7D7970" stroke-width=".6"/>
+  <path d="M314.5 27.5 A39 16.1 0 0 1 314.5 59.7Z" fill="url(#gGelb)" stroke="#BE9C10" stroke-width=".6"/>
+  <path d="M283 32.5 Q296 28.6 309.8 29.3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M316.4 29.3 Q331 28.6 343.6 32.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>
+  ${txt(276.4, 68.9, 'Dauerheizen')}${txt(351.4, 70.2, 'Sparbetrieb')}
+  ${bogen(H.x, H.y, 41, -135, 90)}
+  ${[-135, -90, -45, 0, 45, 90].map(w => strich(H.x, H.y, 41, w, w === 0 ? 5 : 4)).join('')}
+  ${txt(313, 94.5, '20°C', {b: 1})}${txt(273.7, 109.6, '15')}${txt(352.5, 110.4, '25')}${txt(259.8, 147.6, '10', {a: 'end'})}${txt(363.4, 147.8, '30', {a: 'start'})}${txt(268.9, 189, 'Aus', {b: 1})}
+  ${lampe(346.6, 182.9, led.includes('heizen'), 'Rot')}${txt(352.6, 186.4, 'Ein', {a: 'start'})}
+  ${txt(310.6, 198.8, 'Heizen')}
+  ${knopf(H.x, H.y, 37.6, (hz - 20) * 9, 12, 'metall')}
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+/* ===== Drehgriff am Heizkörper (Thermostatkopf) nach Foto vom 14.12.2026 =====
+   stufe: 0 = ✱ (zu, Frostschutz), 1 bis 5, halbe Stufen erlaubt */
+function griff(o = {}) {
+  const st = o.stufe ?? 3, cy = 90, R = 50, X0 = 168, X1 = 334;
+  const Z = ['✱', '1', '2', '3', '4', '5'];
+  const D = 46;
+  let zahlen = '';
+  for (let i = 0; i < Z.length; i++) {
+    const d = (i - st) * D;
+    if (Math.abs(d) < 82) {
+      const c = Math.cos(d * Math.PI / 180), y = r2(cy + R * .9 * Math.sin(d * Math.PI / 180));
+      const an = Math.abs(i - st) < .01;
+      zahlen += `<text transform="translate(193 ${r2(y + 6 * c)}) scale(1 ${r2(c)})" font-size="${an ? 19 : 16}" text-anchor="middle" font-weight="700" ${SCHRIFT} fill-opacity="${r2(.25 + .7 * c)}">${Z[i]}</text>`;
+    }
+    const dh = (i + .5 - st) * D;
+    if (i < 5 && Math.abs(dh) < 82) zahlen += `<circle cx="193" cy="${r2(cy + R * .9 * Math.sin(dh * Math.PI / 180))}" r="${r2(1.8 * Math.cos(dh * Math.PI / 180))}" fill="#5A564F"/>`;
+  }
+  let rippen = '';
+  [-80, -42, 0, 42, 80].forEach(a => { const c = Math.cos(a * Math.PI / 180), y = cy + R * Math.sin(a * Math.PI / 180); rippen += `<rect x="226" y="${r2(y - 2.6 * c - .6)}" width="96" height="${r2(5.2 * c + 1.2)}" rx="${r2(2.6 * c + .6)}" fill="#3E3A33" opacity=".55"/>`; });
+  [-61, -21, 21, 61].forEach(a => { const c = Math.cos(a * Math.PI / 180), y = cy + R * Math.sin(a * Math.PI / 180); rippen += `<rect x="220" y="${r2(y - 9 * c)}" width="110" height="${r2(18 * c)}" rx="${r2(9 * c)}" fill="#F7F5F1" stroke="#C3BEB4" stroke-width=".6" opacity=".9"/>`; });
+  const ring = o.hl ? `<rect x="134" y="${cy - R - 11}" width="218" height="${2 * R + 22}" rx="26"/>` : '';
+  return `<svg viewBox="0 0 392 180" role="img" aria-label="${o.label || 'Der Drehgriff am Heizkörper'}">
+  <rect width="392" height="180" fill="url(#gWand)"/>
+  <rect width="392" height="180" filter="url(#fPutz)" opacity=".35"/>
+  <!-- Heizkörper -->
+  <rect x="-4" y="0" width="122" height="180" fill="url(#gHk)"/>
+  ${[10, 30, 50, 70, 90].map(x => `<rect x="${x}" y="0" width="12" height="180" rx="6" fill="#F6F3EC"/><path d="M${x + 15} 0 V180" stroke="#CFC9BC" stroke-width="2"/>`).join('')}
+  <path d="M118 0 V180" stroke="#BDB6A8" stroke-width="2"/>
+  <!-- Ventil und Überwurf -->
+  <rect x="116" y="${cy - 18}" width="30" height="36" rx="3" fill="url(#gZyl)" stroke="#B9B3A7" stroke-width=".6"/>
+  <ellipse cx="${(X0 + X1) / 2 + 6}" cy="${cy + R + 10}" rx="100" ry="7" fill="#3A2E1A" opacity=".18" filter="url(#fWeich)"/>
+  <rect x="142" y="${cy - 40}" width="30" height="80" rx="6" fill="url(#gZyl)" stroke="#B9B3A7" stroke-width=".6"/>
+  ${[149, 156, 163].map(x => `<path d="M${x} ${cy - 37} V${cy + 37}" stroke="#A9A397" stroke-width=".8" opacity=".7"/>`).join('')}
+  <!-- Kopf -->
+  <rect x="${X0}" y="${cy - R}" width="${X1 - X0}" height="${2 * R}" rx="16" fill="url(#gZyl)" stroke="#B3ADA1" stroke-width=".7"/>
+  <ellipse cx="${X1}" cy="${cy}" rx="9" ry="${R - 2}" fill="url(#gKappe)" stroke="#B3ADA1" stroke-width=".6"/>
+  <path d="M${X0 + 46} ${cy - R + 1} V${cy + R - 1}" stroke="#C4BEB2" stroke-width="1"/>
+  ${zahlen}
+  ${rippen}
+  <!-- Markierung am Überwurf -->
+  <path d="M164 ${cy - 6} L172.5 ${cy} L164 ${cy + 6}Z" fill="#4B4740"/>
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+/* ===== Bilder für Knöpfe und Kette ===== */
+/* Therme CERASTAR, unverändert aus dem Heizkompass */
+const THERME = {sommer: -140, drei: -18};
+function therme(o = {}) {
+  const hz = o.heiz ?? THERME.drei;
+  const H = {x: 118, y: 126}, WW = {x: 212, y: 126};
+  const skala = (c, mitZahlen) => {
+    let s = bogen(c.x, c.y, 34, -140, 98, 1.6, '#3F4449');
+    for (let k = 0; k < 5; k++) { const a = 100 + k * 7.5; s += bogen(c.x, c.y, 35.5, a, a + 5, 3 + k * 1.1, '#3F4449'); }
+    const [dx, dy] = P(c.x, c.y, 34, 92); s += `<circle cx="${dx}" cy="${dy}" r="3.2" fill="#2F3337"/>`;
+    s += txt(...P(c.x, c.y + 3, 47, 130), 'max', {s: 8.5, b: 1});
+    if (mitZahlen) {
+      [['1', -103], ['2', -62], ['3', -18], ['4', 22], ['5', 58]].forEach(([t, a]) => { s += strich(c.x, c.y, 34, a, 3.5, 1.4) + txt(...P(c.x, c.y + 3.2, 43, a), t, {s: 9, b: 1}); });
+      s += txt(...P(c.x, c.y + 3, 44, 92).map((v, i) => i ? v : v + 3), 'E', {s: 9, b: 1});
+      const [sx, sy] = P(c.x, c.y, 45, -140);
+      s += `<g stroke="#3F4449" stroke-width="1" fill="none"><circle cx="${sx}" cy="${r2(sy - 4)}" r="2.4"/>${[0, 60, 120, 180, 240, 300].map(a => { const [x1, y1] = P(sx, sy - 4, 3.6, a), [x2, y2] = P(sx, sy - 4, 5.4, a); return `<path d="M${x1} ${y1} L${x2} ${y2}"/>`; }).join('')}<path d="M${r2(sx - 5)} ${r2(sy + 6)} Q${sx} ${r2(sy)} ${r2(sx + 5)} ${r2(sy + 6)} Z M${sx} ${r2(sy + 4)} V${r2(sy + 11)}"/></g>`;
+    }
+    return s;
+  };
+  const ring = o.hl === 'heiz' ? `<circle cx="${H.x}" cy="${H.y}" r="40"/>` : '';
+  return `<svg viewBox="0 0 420 200" role="img" aria-label="${o.label || 'Das Bedienfeld der Therme'}">
+  <rect width="420" height="200" fill="url(#gTherme)"/>
+  <path d="M6 30 Q210 6 414 30 V196 H6Z" fill="#E9E7E2" stroke="#CFCCC5" stroke-width=".8"/>
+  <path d="M8 31 Q210 8 412 31" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>
+  <rect x="200" y="16" width="16" height="7" rx="1" fill="#2B2A28"/>
+  <rect x="12" y="38" width="398" height="150" rx="3" fill="#CFCCC4"/>
+  <g filter="url(#fSchatten)">
+    <rect x="16" y="41" width="58" height="143" rx="2" fill="url(#gModul)"/>
+    <rect x="77" y="41" width="180" height="143" rx="2" fill="url(#gModul)"/>
+    <rect x="261" y="43" width="102" height="139" rx="5" fill="url(#gModul)"/>
+    <rect x="367" y="43" width="39" height="139" rx="2" fill="url(#gModul)"/>
+  </g>
+  <!-- Hauptschalter -->
+  <path d="M41.5 49 A5 5 0 1 0 48.5 49 M45 46 V52" fill="none" stroke="#4A4D50" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="45" cy="62" r="8" fill="url(#gGlutGruen)"/><rect x="40" y="60.5" width="10" height="3.2" rx=".6" fill="#7CF05A"/>
+  ${txt(37, 85, '0', {s: 10, b: 1})}${txt(52, 85, 'I', {s: 10, b: 1})}
+  <circle cx="45" cy="110" r="21" fill="#DEDCD6"/>
+  ${knopf(45, 110, 17, 22, 7, 'gelb', 'weiss')}
+  <rect x="20" y="146" width="50" height="32" rx="1.5" fill="#D6D4CF"/>
+  ${[153, 159, 165, 171].map(y => `<path d="M24 ${y} H${y % 2 ? 62 : 66}" stroke="#8D8B86" stroke-width="1.3" opacity=".6"/>`).join('')}
+  <!-- Mitte: Tasten, Anzeige 47, ECO -->
+  ${[100, 126, 202].map(x => `<circle cx="${x}" cy="56" r="8" fill="#D9D7D1"/><circle cx="${x}" cy="56" r="6.2" fill="#3A3836"/><circle cx="${x - 1.8}" cy="54" r="1.6" fill="#fff" opacity=".25"/>`).join('')}
+  <path d="M111 59.5 L114.5 53 L118 59.5Z" fill="none" stroke="#45484B" stroke-width=".9"/>
+  <rect x="137" y="40" width="46" height="30" rx="3" fill="#78D12F" opacity=".55"/>
+  <rect x="139" y="42" width="42" height="26" rx="2" fill="#132710"/>
+  ${ziffer(145, 46, 13, 18, 2.6, SEG[4], '#5CFF4A', .025)}${ziffer(162, 46, 13, 18, 2.6, SEG[7], '#5CFF4A', .025)}
+  ${txt(222, 50, 'ECO', {s: 7.5, b: 1})}
+  <circle cx="236" cy="56" r="8" fill="#D9D7D1"/><circle cx="236" cy="56" r="11" fill="url(#gGlutRot)"/><circle cx="236" cy="56" r="5.6" fill="#FF3B4E"/><circle cx="234.4" cy="54.4" r="1.6" fill="#fff" opacity=".55"/>
+  <!-- Heizen und Warmwasser -->
+  ${skala(H, true)}${skala(WW, false)}
+  ${knopf(H.x, H.y, 27, hz, 12, 'gelb', 'weiss')}
+  ${knopf(WW.x, WW.y, 27, 0, 12, 'gelb', 'weiss')}
+  <g fill="none" stroke="#3F4449" stroke-width="1.2">
+    <path d="M97 170 V181 M101 170 V181 M105 170 V181 M109 170 V181 M95 172 H111 M95 179 H111"/>
+    <path d="M118 176 H150 M178 176 H198"/>
+    <path d="M164 168 V179 M160 169 H162 M160 172 H162 M160 175 H162"/><circle cx="164" cy="181" r="2.2" fill="#3F4449"/>
+    <path d="M206 170 H216 V174 M211 170 V167 M209 167 H213 M216 177 V179 M211 182 L216 174 L221 182"/>
+  </g>
+  <!-- Textanzeige mit Tasten -->
+  <rect x="270" y="50" width="86" height="40" rx="2" fill="#8A8F70"/>
+  <rect x="272" y="52" width="82" height="36" rx="1" fill="url(#gLCD2)"/>
+  <text x="275" y="61" font-size="6.2" font-family="Courier New,monospace" fill="#2E3520" opacity=".75">Uhrzeit</text>
+  <text x="275" y="70" font-size="6.2" font-family="Courier New,monospace" fill="#2E3520" opacity=".75">Vorlauftemperatur</text>
+  <path d="M268 98 H358" stroke="#fff" stroke-opacity=".7"/>
+  <circle cx="276" cy="137" r="5" fill="#F3F2EE" stroke="#A9A69F" stroke-width=".7"/>${txt(276, 140, 'c', {s: 7, b: 1})}
+  <rect x="288" y="113" width="28" height="14" rx="7" fill="#F6F5F1" stroke="#A9A69F" stroke-width=".7"/>
+  <rect x="288" y="141" width="28" height="14" rx="7" fill="#F6F5F1" stroke="#A9A69F" stroke-width=".7"/>
+  <path d="M305 117.5 A3 3 0 1 1 300 122 M300 122 l2.4 -1.2 M300 122 l1 2.4" fill="none" stroke="#45484B" stroke-width=".9"/>
+  <path d="M299.5 145 L306 148 L299.5 151Z" fill="#45484B"/>
+  <rect x="325" y="109" width="32" height="50" rx="16" fill="#D7D5CF"/>
+  <path d="M327 132 V125 A14 14 0 0 1 355 125 V132Z" fill="url(#gWippe)"/>
+  <path d="M327 136 H355 V143 A14 14 0 0 1 327 143Z" fill="url(#gWippe)"/>
+  <path d="M341 115 L347 124 H335Z M341 153 L347 144 H335Z" fill="#2F2E2A"/>
+  <!-- Manometer -->
+  <circle cx="386.5" cy="112" r="15.5" fill="#F3F2EE" stroke="#59595A" stroke-width="2.6"/>
+  ${bogen(386.5, 112, 11, -60, 0, 3, '#3AA35B')}${bogen(386.5, 112, 11, 0, 70, 3, '#3F4449')}
+  <path d="M386.5 112 L${P(386.5, 112, 11, -40).join(' ')}" stroke="#E2B713" stroke-width="2" stroke-linecap="round"/><circle cx="386.5" cy="112" r="2" fill="#E2B713"/>
+  ${txt(386.5, 123, 'bar', {s: 6})}
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+const ICON = {
+  gehe: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="5" width="22" height="38" rx="3" fill="#FDEBC4" stroke="#F5B83D" stroke-width="2"/><path d="M8 7 L22 10 V44 L8 41Z" fill="#F5B83D"/><circle cx="18.5" cy="27" r="1.8" fill="#3D3A36"/><path d="M31 24 H44 M39 19 l5 5 -5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  heim: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22 L24 8 L41 22 V40 a3 3 0 0 1 -3 3 H10 a3 3 0 0 1 -3 -3Z" fill="#F5B83D"/><path d="M4 23 L24 6 L44 23" fill="none" stroke="#F28C6B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="15" rx="2" fill="#FFF8F0"/><circle cx="26.5" cy="36" r="1.3" fill="#3D3A36"/></svg>`,
+  lueften: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="3" fill="#DDEBF5" stroke="#7FB3D5" stroke-width="2.5"/><path d="M24 6v36" stroke="#7FB3D5" stroke-width="2.5"/><path d="M12 17c4-3 8 3 12 0s8 3 12 0M12 28c4-3 8 3 12 0s8 3 12 0" stroke="#3D3A36" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  laenger: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#F28C6B" opacity=".22"/><path d="M29 7a17 17 0 1 0 12 26 14 14 0 1 1 -12 -26z" fill="#B9B3AC"/><path d="M33 16c2 2 2 4 0 6s-2 4 0 6M39 14c2 2 2 4 0 6s-2 4 0 6" fill="none" stroke="#F28C6B" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  chef: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="42" rx="6" fill="#F3EEE0" stroke="#D3CAB3" stroke-width="2"/><rect x="11" y="17" width="24" height="12" rx="2" fill="#BAC3B5"/><circle cx="46" cy="40" r="8" fill="#B6AFA0"/><path d="M46 34v6" stroke="#4D5357" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="47" cy="22" rx="9" ry="4.5" fill="#F4D027"/><circle cx="20" cy="42" r="6" fill="#B6AFA0"/></svg>`,
+  kessel: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="4" width="36" height="54" rx="6" fill="#F1F0EC" stroke="#CFCCC5" stroke-width="2"/><rect x="18" y="30" width="28" height="14" rx="2" fill="#E1DFD9"/><circle cx="26" cy="37" r="5" fill="#fff" stroke="#B5B0A6"/><circle cx="26" cy="33.5" r="1.4" fill="#F3D22B"/><circle cx="38" cy="37" r="5" fill="#fff" stroke="#B5B0A6"/><circle cx="38" cy="33.5" r="1.4" fill="#F3D22B"/><path d="M32 25c-5 0-7-3-5.5-7 .8-2 2.8-3.4 2.8-6 2 1.4 2.8 3.4 2.8 4.8.7-1.4 1.4-2 1.4-3.4 2.8 2 4 4.8 4 6.8 0 2.8-2 4.8-5.5 4.8z" fill="#F28C6B"/><path d="M24 58v4M40 58v4" stroke="#B9B3AC" stroke-width="3" stroke-linecap="round"/></svg>`,
+  hahn: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="34" height="40" rx="4" fill="#EFEBE3" stroke="#CFC9BC" stroke-width="1.5"/><path d="M12 18v32M21 18v32M30 18v32" stroke="#F28C6B" stroke-width="4" stroke-linecap="round" opacity=".7"/><rect x="38" y="30" width="6" height="8" fill="#D6D2C9"/><rect x="43" y="24" width="18" height="20" rx="5" fill="#F7F5F1" stroke="#B3ADA1" stroke-width="1.5"/><path d="M50 28h9M50 34h9M50 40h9" stroke="#8F8A80" stroke-width="1.5"/></svg>`
+};
+const PFEIL = '<svg class="weiter" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RUNTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ===== Ab hier: Heizkreis-eigene Skizzen (Kairos, 15.12.2026) ===== */
+const V = n => `style="fill:var(--${n})"`, VS = (n, w) => `style="fill:none;stroke:var(--${n});stroke-width:${w}"`;
+const icon = (name, x, y, g) => ICON[name].replace('<svg ', `<svg x="${x}" y="${y}" width="${g}" height="${g}" `);
+const STUFE_TEXT = ['✱ · zu', '1 · ≈ 12 °C', '2 · ≈ 16 °C', '3 · ≈ 20 °C', '4 · ≈ 24 °C', '5 · ganz offen'];
+
+/* Chef → Kessel → Hahn: wer wen schaltet (Regel 1) */
+function kette() {
+  const pfeil = (x1, x2, farbe, wort, strich) => `<path d="M${x1} 42 H${x2 - 6}" ${VS(farbe, 3)}${strich ? ' stroke-dasharray="3 5"' : ''} stroke-linecap="round"/>
+    <path d="M${x2 - 12} 35 L${x2 - 3} 42 L${x2 - 12} 49" ${VS(farbe, 3)} stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${(x1 + x2) / 2}" y="30" text-anchor="middle" font-size="11" ${V(farbe)}>${wort}</text>`;
+  const name = (x, a, b) => `<text x="${x}" y="98" text-anchor="middle" font-size="13" font-weight="700" ${V('text')}>${a}</text><text x="${x}" y="114" text-anchor="middle" font-size="11" ${V('leise')}>${b}</text>`;
+  return `<svg class="breit" viewBox="-40 0 484 122" role="img" aria-label="Der Chef schaltet den Kessel, der Kessel schickt warmes Wasser zu den Griffen">
+  ${icon('chef', 0, 10, 64)}${icon('kessel', 170, 10, 64)}${icon('hahn', 340, 10, 64)}
+  ${pfeil(72, 166, 'sonne', 'schaltet', true)}${pfeil(242, 336, 'vorlauf', 'warmes Wasser')}
+  ${name(32, 'Chef', 'misst das Wohnzimmer')}${name(202, 'Kessel', 'macht Wasser heiß')}${name(372, 'Griff', 'lässt durch oder nicht')}
+</svg>`;
+}
+
+/* Schema der Wohnung, kein echter Grundriss. fall: 'wz' oder 'sz' */
+function grundriss(fall) {
+  const wz = fall === 'wz';
+  const raum = (x, y, w, h, n, kalt) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${kalt ? 'style="fill:rgba(127,179,213,.22);stroke:var(--linie);stroke-width:2"' : 'style="fill:var(--karte);stroke:var(--linie);stroke-width:2"'}/><text x="${x + 8}" y="${y + 18}" font-size="11" ${V('leise')}>${n}</text>`;
+  const hk = (x, y, warm) => `<rect x="${x}" y="${y}" width="30" height="8" rx="2" ${warm ? V('vorlauf') : 'style="fill:var(--kalt-rand)"'}/>${warm ? `<rect x="${x - 3}" y="${y - 3}" width="36" height="14" rx="5" style="fill:var(--vorlauf);opacity:.25"/>` : ''}`;
+  const fenster = (x, y) => `<path d="M${x} ${y} h44" ${VS('ruecklauf', 5)}/><path d="M${x + 22} ${y - 26} v20 m-7 -7 l7 7 l7 -7" ${VS('ruecklauf', 2.5)} stroke-linecap="round" stroke-linejoin="round"/>`;
+  const tuer = (x, y, zu) => zu ? `<path d="M${x} ${y} h26" ${VS('sonne', 4)}/>` : `<path d="M${x} ${y} h26" style="stroke:var(--tief);stroke-width:4"/>`;
+  return `<svg viewBox="0 0 300 248" role="img" aria-label="${wz ? 'Wohnzimmerfenster offen: Der Kessel läuft, alle offenen Heizkörper werden warm' : 'Schlafzimmerfenster offen, Tür zu: Der Chef merkt nichts'}">
+  ${raum(10, 36, 150, 104, 'Wohnzimmer', wz)}${raum(160, 36, 130, 104, 'Schlafzimmer', !wz)}
+  ${raum(10, 140, 110, 76, 'Küche mit Bad')}${raum(120, 140, 100, 76, 'Flur')}${raum(220, 140, 70, 76, 'Toilette')}
+  ${tuer(128, 140, false)}${tuer(170, 140, !wz)}
+  ${fenster(wz ? 50 : 200, 36)}
+  <rect x="24" y="${wz ? 62 : 62}" width="34" height="20" rx="4" ${V('sonne')}/><text x="41" y="76" text-anchor="middle" font-size="10" font-weight="700" ${V('auf-gelb')}>Chef</text>
+  <text x="64" y="77" font-size="11" ${V(wz ? 'sonne' : 'leise')}>${wz ? 'zu kalt!' : 'merkt nichts'}</text>
+  ${hk(110, 126, wz)}${hk(240, 126, false)}${hk(30, 202, wz)}${hk(150, 202, wz)}${hk(240, 202, wz)}
+  <g transform="translate(10 222)">${icon('kessel', 0, 0, 24)}<text x="30" y="17" font-size="12" ${V(wz ? 'vorlauf' : 'leise')}>${wz ? 'Kessel läuft für alle offenen Griffe' : 'Kessel macht weiter wie vorher'}</text></g>
+  ${wz ? '' : '<text x="168" y="133" font-size="10" ' + V('sonne') + '>Tür zu</text>'}
+</svg>`;
+}
+
+const nest = (svg, x, y, w, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" `);
+/* Realistische Erklärbilder (Umbau 15.12.2026): Fenster, Hand am Heizkörper, Ventilstift.
+   Gezeichnet wie die Kompass-Geräte, mit Licht und Schatten; kein Foto. */
+const RDEFS = `<linearGradient id="rHimmel" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#cfe3f3"/><stop offset=".7" stop-color="#a9c6de"/><stop offset="1" stop-color="#9fb9a0"/></linearGradient>
+<linearGradient id="rRahmen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efece6"/><stop offset="1" stop-color="#d6d1c7"/></linearGradient>
+<linearGradient id="rGlas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".45" stop-color="#dcebf7" stop-opacity=".25"/><stop offset="1" stop-color="#a9c6de" stop-opacity=".35"/></linearGradient>
+<linearGradient id="rWand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EC"/><stop offset="1" stop-color="#ECE5D9"/></linearGradient>
+<linearGradient id="rKalt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3D5" stop-opacity=".6"/><stop offset="1" stop-color="#7FB3D5" stop-opacity="0"/></linearGradient>
+<linearGradient id="rHaut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d3b6"/><stop offset=".55" stop-color="#e9b893"/><stop offset="1" stop-color="#d49b74"/></linearGradient>
+<linearGradient id="rGlied" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcd7cd"/><stop offset=".35" stop-color="#fbfaf7"/><stop offset=".7" stop-color="#ece8e0"/><stop offset="1" stop-color="#cfc9bd"/></linearGradient>
+<linearGradient id="rChrom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f6"/><stop offset=".3" stop-color="#b9bec2"/><stop offset=".55" stop-color="#eef0f1"/><stop offset="1" stop-color="#8e9498"/></linearGradient>
+<linearGradient id="rMessing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".35" stop-color="#c9a24c"/><stop offset=".6" stop-color="#f0d68e"/><stop offset="1" stop-color="#9c7a2c"/></linearGradient>
+<radialGradient id="rWarm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a50" stop-opacity=".4"/><stop offset="1" stop-color="#ff8a50" stop-opacity="0"/></radialGradient>`;
+
+/* Fenster: 'stoss' weit auf, 'kipp' gekippt */
+function fenster(art) {
+  const stoss = art === 'stoss';
+  const X = 34, Y = 12, B = 76, Hh = 84;
+  const laibung = `<rect x="${X - 6}" y="${Y - 6}" width="${B + 12}" height="${Hh + 12}" rx="2" fill="#e2dbcf"/>`;
+  const aussen = `<rect x="${X}" y="${Y}" width="${B}" height="${Hh}" fill="url(#rHimmel)"/><path d="M${X} ${Y + Hh * .72} q${B * .3} -10 ${B * .55} -4 t${B * .45} -6 V${Y + Hh} H${X}Z" fill="#8fae8c" opacity=".7"/>`;
+  const blendrahmen = `<rect x="${X}" y="${Y}" width="${B}" height="${Hh}" fill="none" stroke="url(#rRahmen)" stroke-width="6"/>`;
+  const bank = `<path d="M${X - 10} ${Y + Hh + 3} H${X + B + 10} l-3 6 H${X - 7}Z" fill="#f3efe7" stroke="#d8d0c2" stroke-width=".6"/>`;
+  let fluegel, luft, wand;
+  if (stoss) {
+    // Flügel steht weit offen in den Raum, perspektivisch schmal
+    fluegel = `<path d="M${X + 2} ${Y + 1} L${X - 22} ${Y + 10} V${Y + Hh - 10} L${X + 2} ${Y + Hh - 1}Z" fill="url(#rGlas)" stroke="url(#rRahmen)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M${X - 18} ${Y + 16} L${X - 4} ${Y + 40}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><rect x="${X - 22}" y="${Y + Hh / 2 - 6}" width="3" height="12" rx="1.5" fill="#bfb9ae"/>`;
+    luft = `<g fill="none" stroke="#4F86A8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+      <path d="M${X + 18} ${Y + 30} q22 0 40 -2 m-7 -6 l7 6 l-7 6" transform="rotate(180 ${X + 38} ${Y + 29})"/>
+      <path d="M${X + 18} ${Y + 54} q22 2 40 0 m-7 -6 l7 6 l-7 6"/></g>`;
+    wand = `<rect x="${X + B + 8}" y="${Y + 20}" width="12" height="${Hh - 18}" fill="url(#rWarm)"/>`;
+  } else {
+    // Flügel oben nach innen gekippt: schmaler Spalt, kalte Luft fällt an der Wand herab
+    fluegel = `<path d="M${X + 3} ${Y + Hh - 2} L${X + 9} ${Y + 6} H${X + B - 9} L${X + B - 3} ${Y + Hh - 2}Z" fill="url(#rGlas)" stroke="url(#rRahmen)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M${X + 14} ${Y + 18} L${X + 30} ${Y + 50}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>`;
+    luft = `<path d="M${X + B / 2 - 10} ${Y + 4} q10 -6 20 0" fill="none" stroke="#4F86A8" stroke-width="2" stroke-linecap="round"/>`;
+    wand = `<rect x="${X - 6}" y="${Y + Hh + 8}" width="${B + 12}" height="18" fill="url(#rKalt)"/>
+      <rect x="${X + B + 6}" y="${Y + 30}" width="12" height="${Hh - 22}" rx="3" fill="#7FB3D5" opacity=".35"/>
+      ${[[X + B + 11, Y + 46], [X + B + 14, Y + 62], [X + B + 10, Y + 76]].map(([x, y]) => `<path d="M${x} ${y - 4} q3 4 0 7 q-3 -3 0 -7z" fill="#4F86A8" opacity=".8"/>`).join('')}`;
+  }
+  return `<svg viewBox="0 0 160 136" role="img" aria-label="${stoss ? 'Fenster weit offen, kurz' : 'Fenster gekippt, lange'}">
+  <rect width="160" height="136" fill="url(#rWand)"/>
+  ${laibung}${aussen}${blendrahmen}${wand}${bank}${fluegel}${luft}
+  <text x="80" y="130" text-anchor="middle" font-size="12.5" font-weight="700" ${V(stoss ? 'gut' : 'schlecht')}>${stoss ? '5 Minuten, weit auf' : 'Stunden, gekippt'}</text>
+</svg>`;
+}
+
+/* Heizkörper aus Gliedern, mit Licht und Schatten */
+function rHeizkoerper(x, y, w, h, warm) {
+  const n = Math.round(w / 14), gw = w / n;
+  let s = `<ellipse cx="${x + w / 2}" cy="${y + h + 5}" rx="${w / 2 + 6}" ry="4" fill="#3a2e1a" opacity=".2" filter="url(#fWeich)"/>`;
+  if (warm) s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .9}" ry="${h}" fill="url(#rWarm)"/>`;
+  for (let i = 0; i < n; i++) {
+    const gx = r2(x + i * gw);
+    s += `<rect x="${r2(gx + 1)}" y="${y}" width="${r2(gw - 2)}" height="${h}" rx="${r2(gw / 2 - 1)}" fill="url(#rGlied)" stroke="#bdb6a8" stroke-width=".6"/><path d="M${r2(gx + gw * .32)} ${y + 5} V${y + h - 5}" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>`;
+  }
+  return s + `<rect x="${x}" y="${y + 5}" width="${w}" height="4" fill="#e6e1d7" opacity=".8"/><rect x="${x}" y="${y + h - 9}" width="${w}" height="4" fill="#e6e1d7" opacity=".8"/>`;
+}
+
+/* Eine Hand, flach aufgelegt, von oben links */
+function hand(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-46 30 C-40 14 -26 8 -12 8 L4 6 C10 6 12 12 8 15 L-2 16 L22 14 C30 14 31 22 24 23 L0 25 L26 24 C34 24 34 32 26 33 L0 34 L22 34 C29 34 29 41 22 42 L-6 44 C-20 46 -36 46 -46 42Z" fill="#3a2e1a" opacity=".18" transform="translate(2 4)" filter="url(#fWeich)"/>
+  <path d="M-46 30 C-40 14 -26 8 -12 8 L4 6 C10 6 12 12 8 15 L-2 16 L22 14 C30 14 31 22 24 23 L0 25 L26 24 C34 24 34 32 26 33 L0 34 L22 34 C29 34 29 41 22 42 L-6 44 C-20 46 -36 46 -46 42Z" fill="url(#rHaut)" stroke="#b9805c" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M-2 16 L-8 18 M0 25 L-8 26 M0 34 L-8 35" stroke="#b9805c" stroke-width=".8" fill="none" opacity=".7"/>
+  <path d="M-30 14 C-24 11 -16 10 -10 10" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" fill="none"/>
+  <path d="M4 9 q3 1 2 4 M20 17 q3 1 2 4 M24 27 q3 1 2 4 M20 36 q3 1 2 4" stroke="#f8e3d2" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+
+/* Die Und-Schaltung von Lektion 3: a = Kessel läuft, b = Ventil lässt durch */
+function und(a, b) {
+  const schalter = (x, zu, wort) => `<circle cx="${x}" cy="50" r="4" ${V('text')}/><circle cx="${x + 44}" cy="50" r="4" ${V('text')}/>
+    <path d="M${x} 50 L${zu ? x + 44 : x + 38} ${zu ? 50 : 26}" ${VS(zu ? 'gut' : 'schlecht', 4)} stroke-linecap="round"/>
+    <text x="${x + 22}" y="84" text-anchor="middle" font-size="12" font-weight="700" ${V('text')}>${wort}</text>`;
+  const rohr = (x1, x2, an) => `<path d="M${x1} 50 H${x2}" ${VS(an ? 'vorlauf' : 'linie', 5)} stroke-linecap="round"/>`;
+  const warm = a && b;
+  return `<svg viewBox="0 0 360 100" role="img" aria-label="Kessel, Schalter A, Schalter B, Heizkörper in Reihe">
+  ${icon('kessel', 0, 18, 56)}
+  ${rohr(52, 84, true)}${schalter(84, a, 'A · Kessel läuft')}${rohr(128, 196, a)}${schalter(196, b, 'B · Ventil offen')}${rohr(240, 280, warm)}
+  <rect x="282" y="20" width="70" height="60" rx="6" ${warm ? V('vorlauf') : 'style="fill:var(--kalt)"'}/>
+  ${[296, 312, 328].map(x => `<path d="M${x} 26 V74" style="stroke:${warm ? '#fbd2c2' : 'var(--kalt-rand)'};stroke-width:4;stroke-linecap:round"/>`).join('')}
+</svg>`;
+}
+
+/* Hand am Heizkörper (Prüfweg Schritt 2 und 3) */
+function anfassen(wo) {
+  const wz = wo === 'wz';
+  return `<svg viewBox="0 0 200 130" role="img" aria-label="${wz ? 'Hand oben am Heizkörper im Wohnzimmer, Griff ganz offen' : 'Hand oben am Heizkörper im Schlafzimmer'}">
+  <rect width="200" height="130" fill="url(#rWand)"/><rect y="106" width="200" height="24" fill="#c79a6b"/><rect y="104" width="200" height="4" fill="#f3efe7"/>
+  ${rHeizkoerper(16, 34, 116, 62, true)}
+  <rect x="132" y="66" width="12" height="12" rx="2" fill="url(#rChrom)"/>
+  ${nest(griff({stufe: wz ? 5 : 0}), 136, 44, 62, 56)}
+  ${hand(72, 14, 1)}
+  <rect x="22" y="111" width="156" height="17" rx="8.5" fill="#fffdf8" opacity=".92"/><text x="100" y="123.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3D3A36">${wz ? 'Wohnzimmer: zeigt den Kessel' : 'oben anfassen, nach 1 Stunde'}</text>
+</svg>`;
+}
+
+/* Kopf ab, Stift drücken (Prüfweg Schritt 4) */
+function stift() {
+  const gewinde = Array.from({length: 7}, (_, i) => `<path d="M${92 + i * 4} 47 V93" stroke="#8a6a24" stroke-width="1" opacity=".6"/>`).join('');
+  return `<svg viewBox="0 0 220 130" role="img" aria-label="Ventil ohne Kopf, ein Finger drückt den Stift hinein">
+  <rect width="220" height="130" fill="url(#rWand)"/>
+  ${rHeizkoerper(-30, 20, 64, 92, false)}
+  <rect x="34" y="58" width="22" height="24" fill="url(#rChrom)" stroke="#8e9498" stroke-width=".6"/>
+  <path d="M56 50 H90 V90 H56Z" fill="url(#rMessing)" stroke="#9c7a2c" stroke-width=".8"/>
+  <rect x="62" y="96" width="22" height="22" fill="url(#rChrom)" stroke="#8e9498" stroke-width=".6"/><rect x="58" y="116" width="30" height="14" fill="url(#rChrom)"/>
+  <rect x="90" y="46" width="30" height="48" rx="3" fill="url(#rMessing)" stroke="#9c7a2c" stroke-width=".8"/>${gewinde}
+  <rect x="120" y="64" width="18" height="12" rx="2" fill="url(#rChrom)" stroke="#6d7377" stroke-width=".8"/>
+  <path d="M122 66 H136" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>
+  <g transform="translate(4 0)">
+    <path d="M140 60 C148 56 170 56 214 58 V84 C170 86 150 84 140 80 C134 77 134 63 140 60Z" fill="url(#rHaut)" stroke="#b9805c" stroke-width=".8"/>
+    <path d="M141 62 q-3 8 0 16" stroke="#f8e3d2" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M176 60 q-2 11 0 22" stroke="#b9805c" stroke-width=".8" fill="none" opacity=".6"/>
+  </g>
+  <path d="M168 48 H150 m6 -5 l-6 5 l6 5" fill="none" stroke="#B4532F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="129" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#47433D">Stift</text>
+  <path d="M129 90 V78" stroke="#47433D" stroke-width="1"/>
+  <rect x="38" y="111" width="144" height="17" rx="8.5" fill="#fffdf8" opacity=".92"/><text x="110" y="123.5" text-anchor="middle" font-size="11" font-weight="700" fill="#3D3A36">Kopf ab, Stift hineindrücken</text>
+</svg>`;
+}
+
+/* Stufen-Skala wie im Kompass, mit ✱ */
+function skala() {
+  const st = [['✱', '≈ 6 °C'], ['1', '≈ 12 °C'], ['2', '≈ 16 °C'], ['3', '≈ 20 °C'], ['4', '≈ 24 °C'], ['5', '≈ 28 °C']];
+  return `<div class="skala">${st.map(([s, t], i) => `<div style="background:color-mix(in srgb,#F28C6B ${i * 20}%,#7FB3D5)"><b>${s}</b><span>${t}</span></div>`).join('')}</div>`;
+}
+
+const ZEICHNE = {
+  griff: e => griff({stufe: parseFloat(e.dataset.stufe || 3), hl: 'hl' in e.dataset, label: e.dataset.label}),
+  regler: e => regler({uhr: e.dataset.uhr || '06:40', label: e.dataset.label}),
+  kette, skala, stift,
+  grundriss: e => grundriss(e.dataset.fall),
+  fenster: e => fenster(e.dataset.art),
+  anfassen: e => anfassen(e.dataset.wo)
+};
+
+/* Farbverläufe einmal pro Seite */
+const defs = document.createElement('div');
+defs.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${DEFS.replace('</defs>', RDEFS + '</defs>')}</svg>`;
+document.body.prepend(defs.firstChild);
+
+document.querySelectorAll('[data-icon]').forEach(e => { e.innerHTML = ICON[e.dataset.icon] || ''; });
+document.querySelectorAll('[data-bild]').forEach(e => {
+  const f = ZEICHNE[e.dataset.bild];
+  if (f) e.insertAdjacentHTML('afterbegin', f(e));
+});
+
+/* Und-Schaltung: <div data-und> mit zwei Knöpfen data-schalter="a|b" und <p class="urteil"> */
+document.querySelectorAll('[data-und]').forEach(box => {
+  const st = {a: true, b: true}, bild = box.querySelector('.und-bild'), u = box.querySelector('.urteil');
+  const SATZ = {
+    'true true': 'Beide erfüllt: Der Heizkörper wird warm.',
+    'true false': 'Der Kessel läuft, aber das Ventil sperrt: Der Heizkörper bleibt kalt.',
+    'false true': 'Das Ventil ist offen, aber es kommt kein warmes Wasser: kalt.',
+    'false false': 'Nichts läuft, nichts fließt: kalt.'
+  };
+  const zeige = () => {
+    bild.innerHTML = und(st.a, st.b);
+    u.textContent = SATZ[st.a + ' ' + st.b];
+    box.querySelectorAll('[data-schalter]').forEach(k => { const an = st[k.dataset.schalter]; k.classList.toggle('aktiv', an); k.setAttribute('aria-pressed', an); });
+  };
+  box.querySelectorAll('[data-schalter]').forEach(k => k.addEventListener('click', () => { st[k.dataset.schalter] = !st[k.dataset.schalter]; zeige(); }));
+  zeige();
+});
+
+/* Drehgriff zum Einstellen: <div data-griffwahl data-feld="wzg" data-wert="5" data-name="Griff Wohnzimmer">.
+   Hat .value wie ein Formularfeld und meldet jede Änderung als input-Ereignis.
+   Bedienen: Knöpfe, Pfeiltasten oder mit dem Finger auf dem Griff nach oben oder unten wischen. */
+document.querySelectorAll('[data-griffwahl]').forEach(e => {
+  let st = parseInt(e.dataset.wert || '3', 10);
+  e.innerHTML = `<div class="gw-kopf"><span>${e.dataset.name}</span><b></b></div>
+    <div class="gw-bild" role="slider" tabindex="0" aria-label="${e.dataset.name}" aria-valuemin="0" aria-valuemax="5"></div>
+    <div class="gw-knoepfe">${e.closest('.sim, .lage') ? '<button type="button" data-d="-1" aria-label="' + e.dataset.name + ' zudrehen">−</button><button type="button" data-d="1" aria-label="' + e.dataset.name + ' aufdrehen">+</button>' : '<button type="button" data-d="-1">− zudrehen</button><button type="button" data-d="1">aufdrehen +</button>'}</div>`;
+  const bild = e.querySelector('.gw-bild');
+  const setze = (n, melden) => {
+    st = Math.max(0, Math.min(5, n));
+    e.value = String(st);
+    bild.innerHTML = griff({stufe: st, label: e.dataset.name + ' auf ' + STUFE_TEXT[st]});
+    bild.setAttribute('aria-valuenow', st); bild.setAttribute('aria-valuetext', STUFE_TEXT[st]);
+    e.querySelector('.gw-kopf b').textContent = STUFE_TEXT[st];
+    e.querySelectorAll('[data-d]').forEach(k => { k.disabled = (k.dataset.d === '-1' && st === 0) || (k.dataset.d === '1' && st === 5); });
+    if (melden) e.dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  e.querySelectorAll('[data-d]').forEach(k => k.addEventListener('click', () => setze(st + parseInt(k.dataset.d, 10), true)));
+  bild.addEventListener('keydown', ev => {
+    const d = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[ev.key];
+    if (d) { ev.preventDefault(); setze(st + d, true); }
+  });
+  let y0 = null, s0 = 0;
+  bild.addEventListener('pointerdown', ev => { y0 = ev.clientY; s0 = st; bild.setPointerCapture(ev.pointerId); });
+  bild.addEventListener('pointermove', ev => {
+    if (y0 === null) return;
+    const n = s0 + Math.round((y0 - ev.clientY) / 28);
+    if (n !== st) setze(n, true);
+  });
+  const los = () => { y0 = null; };
+  bild.addEventListener('pointerup', los); bild.addEventListener('pointercancel', los);
+  setze(st, false);
+});
+
+window.HK = {ICON, griff, regler, therme, anfassen, stift};
+}
+
+// Heizkreis – die Simulator-Szene (Umbau 15.12.2026). Therme und Zimmer stehen nebeneinander,
+// die Kupferrohre laufen unten am Boden (Maurice, 15.12.2026: „nebeneinander, das sieht aufgeräumter aus“).
+// Geräte sind die realistischen Kompass-Zeichnungen aus assets/bilder.js (window.HK).
+// Die Szene rechnet nichts: Den Zustand liefert die Simulator-Logik in assets/heizkreis.js.
+//
+//   HK.szene(z, look) → SVG-Text, look = 'echt' | 'ir' (Wärmebild, nur Farben, keine Zahlen)
+//   z = { kessel: true|false|'?', uhr: '18:30', raeume: [ { name, kurz, temp, warm, griff (0–5), fenster: 'zu'|'kipp'|'auf', chef } ] }
+(function () {
+  var HK = window.HK || {};
+  var r2 = function (n) { return +n.toFixed(2); };
+  var t1 = function (n) { return n.toFixed(1).replace('.', ','); };
+  var nest = function (svg, x, y, w, h, extra) {
+    return svg.replace('<svg ', '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet" ' + (extra || ''));
+  };
+  var DEFS2 = '<linearGradient id="szKupfer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2c"/><stop offset=".3" stop-color="#e0a074"/><stop offset=".55" stop-color="#b8754a"/><stop offset="1" stop-color="#6b3f24"/></linearGradient>' +
+    '<linearGradient id="szBoden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a77a51"/><stop offset="1" stop-color="#c79a6b"/></linearGradient>' +
+    '<pattern id="szDielen" width="60" height="22" patternUnits="userSpaceOnUse"><rect width="60" height="22" fill="url(#szBoden)"/><path d="M0 21.5H60M38 0V22" stroke="#7d5636" stroke-opacity=".45" stroke-width="1"/></pattern>' +
+    '<linearGradient id="szHk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcd7cd"/><stop offset=".35" stop-color="#fbfaf7"/><stop offset=".7" stop-color="#ece8e0"/><stop offset="1" stop-color="#cfc9bd"/></linearGradient>' +
+    '<linearGradient id="szGlut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45" stop-opacity=".75"/><stop offset=".6" stop-color="#ff9a62" stop-opacity=".35"/><stop offset="1" stop-color="#ffb07a" stop-opacity=".1"/></linearGradient>' +
+    '<radialGradient id="szWaerme" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a50" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a50" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="szHimmel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcebf7"/><stop offset="1" stop-color="#a9c6de"/></linearGradient>' +
+    '<linearGradient id="szKalt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3D5" stop-opacity=".55"/><stop offset="1" stop-color="#7FB3D5" stop-opacity="0"/></linearGradient>' +
+    '<filter id="szGlow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="430" height="350"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<filter id="szGlowStark" filterUnits="userSpaceOnUse" x="-20" y="-20" width="430" height="350"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<filter id="szWeich"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<radialGradient id="szIrHeiss" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe14a"/><stop offset=".55" stop-color="#ff7b1c"/><stop offset=".8" stop-color="#d0214f"/><stop offset="1" stop-color="#5a1a7a" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="szIrKalt" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#05031a"/><stop offset=".6" stop-color="#0b0730" stop-opacity=".8"/><stop offset="1" stop-color="#140a3a" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="szIrSkala" x1="0" x2="1"><stop offset="0" stop-color="#140a3a"/><stop offset=".3" stop-color="#5a1a7a"/><stop offset=".55" stop-color="#d0214f"/><stop offset=".75" stop-color="#ff7b1c"/><stop offset=".9" stop-color="#ffe14a"/><stop offset="1" stop-color="#fffbe0"/></linearGradient>';
+  var defsDa = false;
+  var defs = function () {
+    if (defsDa) return; defsDa = true;
+    var d = document.querySelector('svg defs');
+    if (d) d.insertAdjacentHTML('beforeend', DEFS2);
+    else document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + DEFS2 + '</defs></svg>');
+  };
+
+  var W = 390, H = 310, TW = 88, BODEN = H - 22, VOR = 256, RUECK = 272, HKY = 190, HKH = 50;
+  var SCHRIFT = 'font-family="Nunito,system-ui,sans-serif"', MONO = 'font-family="ui-monospace,Menlo,monospace"';
+
+  function heizkoerper(x, y, w, h, warm) {
+    var glieder = Math.max(4, Math.round(w / 16)), gw = w / glieder, s = '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h + 6) + '" rx="' + (w / 2 + 6) + '" ry="5" fill="#3a2e1a" opacity=".2" filter="url(#fWeich)"/>';
+    for (var i = 0; i < glieder; i++) {
+      var gx = x + i * gw;
+      s += '<rect x="' + r2(gx + 1) + '" y="' + y + '" width="' + r2(gw - 2) + '" height="' + h + '" rx="' + r2(gw / 2 - 1) + '" fill="url(#szHk)" stroke="#bdb6a8" stroke-width=".6"/>' +
+        '<path d="M' + r2(gx + gw * .32) + ' ' + (y + 6) + ' V' + (y + h - 6) + '" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>';
+    }
+    s += '<rect x="' + x + '" y="' + (y + 6) + '" width="' + w + '" height="5" fill="#e6e1d7" opacity=".8"/><rect x="' + x + '" y="' + (y + h - 11) + '" width="' + w + '" height="5" fill="#e6e1d7" opacity=".8"/>';
+    if (warm) s = '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + w + '" ry="' + h + '" fill="url(#szWaerme)"/>' + s + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="url(#szGlut)" style="mix-blend-mode:multiply"/>';
+    return s;
+  }
+  function rohr(d, heiss, fliesst) {
+    var s = '<path d="' + d + '" fill="none" stroke="#5a3520" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#c98a5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#f6cfae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1 -1.6)" opacity=".8"/>';
+    if (heiss) s += '<path class="fluss" d="' + d + '" fill="none" stroke="#ff6a2a" stroke-width="4.5" stroke-dasharray="12 9" stroke-linecap="round" filter="url(#szGlow)" opacity=".9"/>';
+    else if (fliesst) s += '<path class="fluss rueck" d="' + d + '" fill="none" stroke="#5aa9e6" stroke-width="3.5" stroke-dasharray="9 11" stroke-linecap="round" opacity=".8"/>';
+    return s;
+  }
+  function kesselGeraet(x, y, w, an) {
+    var h = w * 1.75, flamme = '';
+    if (an === true) flamme = '<path d="M' + (x + w / 2) + ' ' + (y + h * .17) + ' c-9 13 -8 22 0 26 c8 -4 9 -13 0 -26z" fill="#ff8a3a" filter="url(#szGlow)"/><path d="M' + (x + w / 2) + ' ' + (y + h * .23) + ' c-4.5 7 -3.6 12 0 14 c3.6 -2 4.5 -7 0 -14z" fill="#ffe27a"/>';
+    if (an === 'gleich') flamme = '<text x="' + (x + w / 2) + '" y="' + (y + h * .3) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#9C958A" ' + SCHRIFT + '>=</text>';
+    if (an === '?') flamme = '<text x="' + (x + w / 2) + '" y="' + (y + h * .31) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#F5B83D" ' + SCHRIFT + '>?</text>';
+    return '<g><rect x="' + (x + 5) + '" y="' + (y + 8) + '" width="' + w + '" height="' + h + '" rx="9" fill="#3a2e1a" opacity=".22" filter="url(#szWeich)"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9" fill="url(#gTherme)" stroke="#cfccc5"/>' +
+      '<path d="M' + (x + 6) + ' ' + (y + 4) + ' H' + (x + w - 10) + '" stroke="#fff" stroke-width="2" opacity=".8"/>' +
+      '<rect x="' + (x + w * .26) + '" y="' + (y + h * .13) + '" width="' + (w * .48) + '" height="' + (h * .21) + '" rx="6" fill="#26221d"/>' + flamme +
+      (HK.therme ? nest(HK.therme({}), x + 4, y + h * .56, w - 8, (w - 8) * 200 / 420) : '') + '</g>';
+  }
+  function lupe(svg, cx, cy, r, rand, id) {
+    return '<g><circle cx="' + (cx + 2) + '" cy="' + (cy + 3) + '" r="' + r + '" fill="#3a2e1a" opacity=".22" filter="url(#szWeich)"/>' +
+      '<clipPath id="' + id + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#f7f4ee"/>' +
+      '<g clip-path="url(#' + id + ')">' + nest(svg, cx - r * 2.2, cy - r, r * 4.4, r * 2) + '</g>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + rand + '" stroke-width="3"/></g>';
+  }
+  function fensterEcht(x, y, w, h, stellung) {
+    var s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="url(#szHimmel)"/>';
+    if (stellung === 'auf') {
+      s += '<path d="M' + x + ' ' + y + ' L' + (x - w * .32) + ' ' + (y + 8) + ' V' + (y + h - 8) + ' L' + x + ' ' + (y + h) + 'Z" fill="rgba(220,235,247,.55)" stroke="#f7f4ee" stroke-width="4" stroke-linejoin="round"/>' +
+        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="none" stroke="#f7f4ee" stroke-width="5"/>' +
+        '<rect x="' + (x - 8) + '" y="' + (y + h) + '" width="' + (w + 16) + '" height="60" fill="url(#szKalt)"/>' +
+        '<path d="M' + (x + w * .3) + ' ' + (y + h * .45) + ' h' + (w * .4) + ' m-7 -6 l7 6 l-7 6" fill="none" stroke="#4F86A8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 ' + (x + w / 2) + ' ' + (y + h * .45) + ')"/>';
+    } else if (stellung === 'kipp') {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="none" stroke="#f7f4ee" stroke-width="5"/>' +
+        '<path d="M' + (x + 3) + ' ' + (y + h) + ' L' + (x + 8) + ' ' + (y + 6) + ' H' + (x + w - 8) + ' L' + (x + w - 3) + ' ' + (y + h) + '" fill="rgba(220,235,247,.4)" stroke="#e8e3da" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<rect x="' + (x - 4) + '" y="' + (y + h) + '" width="' + (w + 8) + '" height="34" fill="url(#szKalt)" opacity=".7"/>';
+    } else {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="none" stroke="#f7f4ee" stroke-width="5"/><path d="M' + (x + w / 2) + ' ' + y + 'V' + (y + h) + '" stroke="#f7f4ee" stroke-width="4"/>' +
+        '<path d="M' + (x + 6) + ' ' + (y + h - 8) + ' L' + (x + w * .4) + ' ' + (y + 8) + '" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>';
+    }
+    return s + '<rect x="' + (x - 6) + '" y="' + (y + h) + '" width="' + (w + 12) + '" height="5" rx="1.5" fill="#f3efe7" stroke="#d8d0c2" stroke-width=".6"/>';
+  }
+
+  // Lage der Räume: gleiche Spalten rechts der Therme
+  function spalten(n) {
+    var rw = (W - TW - 2 * n) / n, a = [];
+    for (var i = 0; i < n; i++) {
+      var x = TW + 2 + i * (rw + 2), hkW = Math.min(112, rw * .72), hkX = x + Math.max(10, (rw - hkW) / 2 - 8);
+      a.push({ x: x, w: rw, hkX: hkX, hkW: hkW, ein: hkX + 10, aus: hkX + hkW - 10 });
+    }
+    return a;
+  }
+  function leitungen(z, sp) {
+    var r = z.raeume, an = z.kessel === true, n = r.length, warmAb = function (i) { for (var k = i; k < n; k++) if (r[k].warm) return true; return false; };
+    var v = [], ru = [];
+    for (var i = 0; i < n; i++) {
+      var vonV = i ? sp[i - 1].ein : 64, vonR = i ? sp[i - 1].aus : 30;
+      v.push({ d: (i ? 'M' + vonV + ' ' + VOR : 'M64 150 V' + VOR) + ' H' + sp[i].ein, heiss: an && warmAb(i) });
+      v.push({ d: 'M' + sp[i].ein + ' ' + VOR + ' V' + (HKY + HKH - 8), heiss: an && r[i].warm });
+      ru.push({ d: (i ? 'M' + vonR + ' ' + RUECK : 'M30 150 V' + RUECK) + ' H' + sp[i].aus, fl: an && warmAb(i) });
+      ru.push({ d: 'M' + sp[i].aus + ' ' + RUECK + ' V' + (HKY + HKH - 8), fl: an && r[i].warm });
+    }
+    return { v: v, r: ru };
+  }
+
+  function echt(z) {
+    var sp = spalten(z.raeume.length), L = leitungen(z, sp), s = '';
+    var tint = 'rgba(185,169,140,.16)';
+    s += '<rect width="' + W + '" height="' + H + '" fill="url(#gWand)"/><rect width="' + TW + '" height="' + H + '" fill="' + tint + '"/>';
+    s += '<text x="10" y="22" font-size="13" font-weight="800" fill="#3D3A36" ' + SCHRIFT + '>Therme</text><text x="10" y="38" font-size="11.5" fill="#6E6860" ' + SCHRIFT + '>' +
+      (z.kessel === true ? 'läuft' : z.kessel === '?' ? 'vielleicht' : z.kessel === 'gleich' ? 'wie vorher' : 'ruht') + '</text>';
+    z.raeume.forEach(function (r, i) {
+      var c = sp[i];
+      s += '<rect x="' + c.x + '" y="0" width="' + c.w + '" height="' + H + '" fill="' + (r.warm ? 'rgba(255,154,98,.16)' : r.fenster !== 'zu' ? 'rgba(127,179,213,.22)' : 'rgba(143,180,216,.12)') + '"/>';
+      s += '<rect x="' + (c.x - 2) + '" width="2" height="' + H + '" fill="#cfc5b3"/>';
+      s += '<text x="' + (c.x + 9) + '" y="22" font-size="13" font-weight="800" fill="#3D3A36" ' + SCHRIFT + '>' + (c.w < 120 ? r.kurz || r.name : r.name) + '</text>';
+      if (r.temp != null) s += '<text x="' + (c.x + 9) + '" y="38" font-size="11.5" fill="#6E6860" ' + SCHRIFT + '>' + t1(r.temp) + ' °C</text>';
+      if (r.fenster) { var fw = Math.min(70, c.w * .55); s += fensterEcht(c.x + c.w - fw - 12, r.chef ? 104 : 48, fw, r.chef ? 50 : 66, r.fenster); }
+      if (r.dampf) s += '<g fill="none" stroke="#b9c3cc" stroke-width="3" stroke-linecap="round" opacity=".75">' + [0, 1, 2].map(function (k) { var dx = c.x + 14 + k * 14; return '<path d="M' + dx + ' 160 q-6 -10 0 -20 q6 -10 0 -20 q-6 -10 0 -20"/>'; }).join('') + '</g>';
+      if (r.chef && HK.regler) s += nest(HK.regler({ uhr: z.uhr || '06:40', label: 'Chef' }), c.x + 6, 46, Math.min(100, c.w - 12), 54, 'style="filter:drop-shadow(1px 3px 3px rgba(60,40,20,.3))"');
+    });
+    s += '<rect x="0" y="' + BODEN + '" width="' + W + '" height="22" fill="url(#szDielen)"/><rect x="0" y="' + (BODEN - 4) + '" width="' + W + '" height="5" fill="#f3efe7"/>';
+    s += kesselGeraet(14, 40, 62, z.kessel);
+    L.r.forEach(function (l) { s += rohr(l.d, false, l.fl); });
+    L.v.forEach(function (l) { s += rohr(l.d, l.heiss, false); });
+    z.raeume.forEach(function (r, i) {
+      var c = sp[i], gr = Math.min(23, c.w * .17);
+      s += heizkoerper(c.hkX, HKY, c.hkW, HKH, r.warm);
+      if (HK.griff) s += lupe(HK.griff({ stufe: r.griff }), Math.min(c.x + c.w - gr - 4, c.hkX + c.hkW + 2), HKY - gr - 6, gr, r.griff <= 1 ? '#7FB3D5' : '#F28C6B', 'szL' + i + Math.random().toString(36).slice(2, 7));
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + beschreibung(z) + '">' + s + '</svg>';
+  }
+
+  function ir(z) {
+    var sp = spalten(z.raeume.length), L = leitungen(z, sp), s = '';
+    var irR = function (d, an, f) {
+      return '<path d="' + d + '" fill="none" stroke="' + (an ? f : '#3a1466') + '" stroke-width="' + (an ? 10 : 7) + '" stroke-linecap="round" stroke-linejoin="round"' + (an ? ' filter="url(#szGlowStark)"' : '') + '/>' +
+        (an && f === '#ff7b1c' ? '<path d="' + d + '" fill="none" stroke="#fffbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' : '');
+    };
+    s += '<rect width="' + W + '" height="' + H + '" fill="#1a0c40"/><rect width="' + TW + '" height="' + H + '" fill="#24104e"/>';
+    s += '<text x="10" y="22" font-size="11" font-weight="700" fill="#e8f7ff" ' + MONO + ' letter-spacing="1.2">THERME</text>';
+    z.raeume.forEach(function (r, i) {
+      var c = sp[i];
+      s += '<rect x="' + c.x + '" y="0" width="' + c.w + '" height="' + H + '" fill="' + (r.warm ? '#3a1466' : '#1d0e4f') + '"/>';
+      s += '<text x="' + (c.x + 9) + '" y="22" font-size="11" font-weight="700" fill="#e8f7ff" ' + MONO + ' letter-spacing="1.2">' + (r.kurz || r.name).toUpperCase() + '</text>';
+      if (r.fenster) {
+        var fw = Math.min(70, c.w * .55), fx = c.x + c.w - fw - 12, fy = r.chef ? 104 : 48, fh = r.chef ? 50 : 66;
+        s += '<rect x="' + fx + '" y="' + fy + '" width="' + fw + '" height="' + fh + '" fill="#0a0626"/>';
+        if (r.fenster !== 'zu') s += '<rect x="' + (fx - 20) + '" y="' + (fy - 6) + '" width="' + (fw + 40) + '" height="' + (r.fenster === 'auf' ? 150 : 90) + '" fill="url(#szIrKalt)" filter="url(#szWeich)"/>';
+      }
+      if (r.chef) s += '<rect x="' + (c.x + 8) + '" y="48" width="' + Math.min(96, c.w - 16) + '" height="50" rx="5" fill="#5a1a7a"/>';
+    });
+    s += '<rect x="14" y="40" width="62" height="108" rx="8" fill="#5a1a7a"/>';
+    if (z.kessel === true) s += '<rect x="20" y="46" width="50" height="54" rx="12" fill="url(#szIrHeiss)" filter="url(#szWeich)"/>';
+    if (z.kessel === '?') s += '<rect x="26" y="52" width="38" height="40" rx="12" fill="#d0214f" opacity=".55" filter="url(#szWeich)"/>';
+    L.r.forEach(function (l) { s += irR(l.d, l.fl, '#d0214f'); });
+    L.v.forEach(function (l) { s += irR(l.d, l.heiss, '#ff7b1c'); });
+    z.raeume.forEach(function (r, i) {
+      var c = sp[i], x = c.hkX, w = c.hkW;
+      s += r.warm ? '<rect x="' + (x - 10) + '" y="' + (HKY - 10) + '" width="' + (w + 20) + '" height="' + (HKH + 20) + '" rx="16" fill="url(#szIrHeiss)" filter="url(#szWeich)"/>'
+        : '<rect x="' + x + '" y="' + HKY + '" width="' + w + '" height="' + HKH + '" rx="5" fill="#2a0f55"/>';
+      for (var g = x + 8; g < x + w - 4; g += 15) s += '<path d="M' + g + ' ' + (HKY + 5) + ' V' + (HKY + HKH - 5) + '" stroke="' + (r.warm ? '#fffbe0' : '#4a1d82') + '" stroke-opacity="' + (r.warm ? .4 : .9) + '" stroke-width="3"/>';
+    });
+    s += '<g fill="none" stroke="#e8f7ff" stroke-opacity=".7" stroke-width="2"><path d="M6 ' + (H - 24) + 'V' + (H - 6) + 'H24M' + (W - 24) + ' ' + (H - 6) + 'H' + (W - 6) + 'V' + (H - 24) + '"/></g>';
+    s += '<circle cx="' + (W - 44) + '" cy="' + (H - 16) + '" r="4" fill="#ff3b3b"/><text x="' + (W - 36) + '" y="' + (H - 12) + '" font-size="11" font-weight="700" fill="#e8f7ff" ' + MONO + '>IR</text>';
+    s += '<text x="10" y="' + (H - 11) + '" font-size="9" fill="#e8f7ff" ' + MONO + '>kalt</text><rect x="36" y="' + (H - 18) + '" width="100" height="7" rx="3" fill="url(#szIrSkala)"/><text x="140" y="' + (H - 11) + '" font-size="9" fill="#e8f7ff" ' + MONO + '>warm</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wärmebild: ' + beschreibung(z) + '">' + s + '</svg>';
+  }
+
+  function beschreibung(z) {
+    return 'Therme ' + (z.kessel === true ? 'läuft' : z.kessel === '?' ? 'vielleicht an' : z.kessel === 'gleich' ? 'wie vorher' : 'ruht') + '. ' +
+      z.raeume.map(function (r) { return r.name + ': Heizkörper ' + (r.warm ? 'warm' : 'kalt') + (r.fenster && r.fenster !== 'zu' ? ', Fenster ' + (r.fenster === 'auf' ? 'weit auf' : 'gekippt') : ''); }).join('. ') + '.';
+  }
+
+  HK.szene = function (z, look) { defs(); return look === 'ir' ? ir(z) : echt(z); };
+  window.HK = HK;
+})();
+
+// Heizkreis – Bauteile für alle Lektionen: Quiz mit Punktestand und der Simulator „Wer schaltet?“.
+(function () {
+  // Spielrunde: liest die Fragen einer Lektion (<div class="frage" data-richtig="n"> mit drei Knöpfen und
+  // <div class="rueck" data-gut data-falsch>) und spielt sie als Runde in einer Glas-Karte. Ablauf:
+  //   Warteschlange = alle Fragen; richtig → Serie +1, Frage raus; falsch → Serie 0, Erklärung, Frage ans Ende;
+  //   leer → „Runde geschafft“, die Lektion bekommt das Ereignis „runde-geschafft“ (dann öffnet sich die Lage).
+  // „Richtig beim ersten Versuch“ steht in <div class="punkte"> (n von m richtig), daraus liest kurs.js den Quizstand.
+  // Die Fragen selbst bleiben im Dokument: auf dem Bildschirm versteckt, gedruckt als Liste.
+  var mische = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var bereiche = document.querySelectorAll('.lektion');
+  (bereiche.length ? Array.prototype.slice.call(bereiche) : [document.body]).forEach(function (bereich) {
+    var fragen = Array.prototype.slice.call(bereich.querySelectorAll('.frage'));
+    if (!fragen.length) return;
+    var stand = bereich.querySelector('.punkte');
+    var daten = fragen.map(function (f, i) {
+      var r = f.querySelector('.rueck');
+      f.classList.add('in-runde');
+      return { nr: i + 1, text: f.querySelector('p').textContent.replace(/^\d+\.\s*/, ''),
+        antworten: Array.prototype.map.call(f.querySelectorAll('button'), function (b) { return b.textContent; }),
+        richtig: parseInt(f.dataset.richtig, 10), gut: r.dataset.gut, falsch: r.dataset.falsch };
+    });
+    var m = daten.length, schlange, erst, gezeigt, serie, zustand, beste = 0;
+    var runde = document.createElement('div');
+    runde.className = 'spielrunde';
+    runde.setAttribute('aria-live', 'polite');
+    fragen[0].parentNode.insertBefore(runde, fragen[0]);
+    var zeigeStand = function () {
+      var n = Object.keys(erst).filter(function (k) { return erst[k] === true; }).length;
+      if (stand) stand.textContent = n + ' von ' + m + ' richtig';
+      bereich.dispatchEvent(new Event('quizstand', { bubbles: true }));
+    };
+    var start = function () { schlange = daten.map(function (d, i) { return i; }); erst = {}; gezeigt = {}; serie = 0; beste = 0; zustand = null; zeigeStand(); male(); };
+    var kopf = function () {
+      var i0 = schlange[0], nochmal = (gezeigt[i0] || 0) > 0,
+        nr = Object.keys(erst).length + (erst[i0] === undefined ? 1 : 0);
+      var leiste = daten.map(function (d, i) {
+        var k = erst[i] === undefined ? '' : (schlange.indexOf(i) < 0 ? 'ok' : 'zurueck');
+        if (schlange[0] === i && schlange.length) k += ' jetzt';
+        return '<i class="' + k + '"></i>';
+      }).join('');
+      return '<div class="sr-kopf"><span class="chip">' + (schlange.length ? (nochmal ? 'Noch einmal' : 'Frage ' + nr + ' von ' + m) : m + ' von ' + m) +
+        '</span><span class="chip serie' + (serie >= 3 ? ' heiss' : '') + '">🔥 Serie ' + serie + '</span></div><div class="sr-leiste">' + leiste + '</div>';
+    };
+    var male = function () {
+      if (!schlange.length) {
+        var n = Object.keys(erst).filter(function (k) { return erst[k] === true; }).length;
+        runde.innerHTML = kopf() + '<div class="sr-karte sr-fertig"><div class="sr-nr">Runde geschafft ✓</div><h3>Alle ' + m + ' Fragen sitzen.</h3><p>' + n + ' davon beim ersten Versuch richtig, längste Serie ' + beste + '.</p></div>' +
+          '<button type="button" class="sr-nochmal">Noch eine Runde</button>';
+        runde.querySelector('.sr-nochmal').addEventListener('click', start);
+        bereich.dispatchEvent(new CustomEvent('runde-geschafft', { bubbles: true }));
+        return;
+      }
+      var i = schlange[0], d = daten[i];
+      if (!zustand || zustand.i !== i) zustand = { i: i, reihe: mische([0, 1, 2]), wahl: null };
+      var h = kopf() + '<div class="sr-karte"><div class="sr-nr">Frage ' + d.nr + '</div><h3>' + d.text + '</h3></div><div class="sr-antw">';
+      zustand.reihe.forEach(function (k, pos) {
+        var cls = '';
+        if (zustand.wahl !== null) cls = k === d.richtig ? 'richtig' : (k === zustand.wahl ? 'falsch' : 'leise');
+        h += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (zustand.wahl !== null ? ' disabled' : '') + '><em>' + 'ABC'[pos] + '</em><span>' + d.antworten[k] + '</span></button>';
+      });
+      h += '</div>';
+      if (zustand.wahl !== null) {
+        var ok = zustand.wahl === d.richtig;
+        h += '<div class="sr-erkl ' + (ok ? 'gut' : 'falsch') + '"><b>' + (ok ? 'Richtig.' : 'Nicht ganz.') + '</b> ' + (ok ? d.gut : d.falsch) +
+          (ok ? '' : '<span class="sr-wieder">↻ Diese Frage kommt am Ende noch einmal.</span>') + '</div>' +
+          '<button type="button" class="sr-weiter">' + (schlange.length === 1 && ok ? 'Runde abschließen' : 'Nächste Frage') + '</button>';
+      } else h += '<p class="sr-tipp">Tippt eine Antwort an. Ihr könnt euch abwechseln.</p>';
+      runde.innerHTML = h;
+      runde.querySelectorAll('.sr-antw button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = parseInt(b.dataset.k, 10), ok = k === d.richtig;
+          zustand.wahl = k;
+          if (erst[i] === undefined) erst[i] = ok;
+          serie = ok ? serie + 1 : 0; beste = Math.max(beste, serie);
+          zeigeStand(); male();
+          var e = runde.querySelector('.sr-weiter'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        });
+      });
+      var w = runde.querySelector('.sr-weiter');
+      if (w) w.addEventListener('click', function () {
+        var ok = zustand.wahl === d.richtig;
+        schlange.shift(); if (!ok) schlange.push(i);
+        gezeigt[i] = (gezeigt[i] || 0) + 1;
+        zustand = null; male();
+        if (runde.scrollIntoView) runde.scrollIntoView({ block: 'nearest' });
+      });
+    };
+    start();
+  });
+
+  // Simulator „Wer schaltet?“: <div class="sim" data-sim> mit Feldern data-feld="wz|sz|wzg|szg",
+  // Knöpfen data-zeit="heiz|spar" und <div class="urteil">. Vereinfacht: Der Chef schaltet den Kessel ein,
+  // solange das Wohnzimmer unter dem Soll liegt; ein Hahn lässt Wasser durch, solange sein Raum unter der Griff-Stufe liegt.
+  var STUFE = { 0: -99, 1: 12, 2: 16, 3: 20, 4: 24, 5: 28 };
+  document.querySelectorAll('[data-sim]').forEach(function (sim) {
+    var soll = 20, feld = function (n) { return sim.querySelector('[data-feld="' + n + '"]'); };
+    var setze = function (sel, an, klasse) { sim.querySelectorAll(sel).forEach(function (e) { e.classList.toggle(klasse || 'an', an); }); };
+    var rechne = function () {
+      var wz = parseFloat(feld('wz').value), sz = parseFloat(feld('sz').value);
+      var wzg = parseInt(feld('wzg').value, 10), szg = parseInt(feld('szg').value, 10);
+      var zeige = function (n, t) { var e = sim.querySelector('[data-zeige="' + n + '"]'); if (e) e.textContent = t; };
+      zeige('wz', wz.toFixed(1).replace('.', ',') + ' °C'); zeige('sz', sz.toFixed(1).replace('.', ',') + ' °C'); zeige('soll', 'Soll ' + soll);
+      var kessel = wz < soll, wzOffen = wz < STUFE[wzg], szOffen = sz < STUFE[szg];
+      var wzWarm = kessel && wzOffen, szWarm = kessel && szOffen;
+      setze('.kessel, .flamme, .draht', kessel);
+      setze('.rohr.wz', wzWarm); setze('.rohr.sz', szWarm); setze('.rohr.stamm', wzWarm || szWarm);
+      setze('.hk.wz', wzWarm, 'warm'); setze('.hk.sz', szWarm, 'warm');
+      var u = sim.querySelector('.urteil'), t, falle = false;
+      var zeit = soll === 20 ? 'Heizzeit' : 'Sparzeit';
+      if (!kessel) {
+        t = 'Der Chef ist zufrieden: Im Wohnzimmer sind mindestens ' + soll + ' °C. Der Kessel ruht.';
+        if (szOffen) t += ' Das Schlafzimmer bleibt kühl, obwohl sein Hahn noch Wärme durchlassen würde. Es kommt einfach kein warmes Wasser.';
+      } else if (!wzOffen) {
+        falle = true;
+        t = 'Falle! Der Chef will ' + soll + ' °C, aber der Hahn im Wohnzimmer ist schon zu. Das Wohnzimmer wird nie warm genug, also lässt der Chef den Kessel immer weiter laufen.';
+        if (szWarm) t += ' Das Schlafzimmer heizt dabei mit.';
+      } else {
+        t = 'Der Chef ruft den Kessel (' + zeit + ', Soll ' + soll + ' °C). Warmes Wasser fließt zu jedem Hahn, der noch offen ist.';
+        t += szWarm ? ' Auch das Schlafzimmer wird warm.' : ' Der Hahn im Schlafzimmer ist zu, weil sein Raum warm genug ist.';
+      }
+      u.textContent = t; u.classList.toggle('falle', falle);
+      var bild = sim.querySelector('.szene-bild');
+      if (bild && window.HK && window.HK.szene) bild.innerHTML = window.HK.szene({ kessel: kessel, uhr: soll === 20 ? '18:30' : '23:10', raeume: [
+        { name: 'Wohnzimmer', kurz: 'Wohnen', temp: wz, warm: wzWarm, griff: wzg, chef: true },
+        { name: 'Schlafzimmer', kurz: 'Schlafen', temp: sz, warm: szWarm, griff: szg }] }, sim.dataset.look || 'echt');
+    };
+    sim.querySelectorAll('[data-look]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sim.dataset.look = b.dataset.look;
+        sim.querySelectorAll('[data-look]').forEach(function (x) { x.classList.toggle('aktiv', x === b); x.setAttribute('aria-pressed', x === b); });
+        rechne();
+      });
+    });
+    sim.querySelectorAll('input, select, [data-griffwahl]').forEach(function (e) { e.addEventListener('input', rechne); });
+    sim.querySelectorAll('[data-zeit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        soll = b.dataset.zeit === 'heiz' ? 20 : 17;
+        sim.querySelectorAll('[data-zeit]').forEach(function (x) { x.classList.toggle('aktiv', x === b); });
+        rechne();
+      });
+    });
+    rechne();
+  });
+
+  // Fenster-Probe: <div class="probe" data-probe> mit drei Knopfreihen data-gruppe="raum|art|zeit"
+  // (Knöpfe mit data-wert) und <ol class="kette">. Zeigt, was ein offenes Fenster bei Chef, Kessel und Wand auslöst.
+  // Texte mit „(abgeleitet)“ folgen aus den zwei Regeln von Lektion 1, nicht aus einer Quelle.
+  document.querySelectorAll('[data-probe]').forEach(function (p) {
+    var wahl = { raum: 'wz', art: 'stoss', zeit: 'heiz' };
+    var NAME = { wz: 'Wohnzimmer', sz: 'Schlafzimmer', kb: 'Küche mit Bad' };
+    // Mit assets/bilder.js kommen Chef und Kessel als Zeichnung aus dem Kompass, sonst als Emoji.
+    var I = window.HK ? window.HK.ICON : {}, CHEF = I.chef || '🎛️', KESSEL = I.kessel || '🔥';
+    var glied = function (bild, titel, text, art) {
+      return '<li class="' + (art || '') + '"><span class="bild">' + bild + '</span><b>' + titel + '</b> ' + text + '</li>';
+    };
+    var rechne = function () {
+      var r = wahl.raum, kipp = wahl.art === 'kipp', soll = wahl.zeit === 'heiz' ? 20 : 17, h = '';
+      if (r === 'wz') {
+        h += glied(CHEF, 'Chef:', 'Er hängt im Wohnzimmer und spürt die kalte Luft sofort. Er will ' + soll + ' °C.', 'warn');
+        if (soll === 20) h += glied(KESSEL, 'Kessel:', kipp
+          ? 'Er läuft die ganze Stunde. Jeder offene Hahn in der Wohnung heizt mit, ein Teil davon geht zum Fenster hinaus. (abgeleitet)'
+          : 'Er springt an. Jeder offene Hahn in der Wohnung bekommt warmes Wasser, auch in Räumen, die ihr gar nicht lüftet. Nach fünf Minuten ist der Spuk vorbei. (abgeleitet)', kipp ? 'schlecht' : 'warn');
+        else h += glied(KESSEL, 'Kessel:', kipp
+          ? 'Fällt das Wohnzimmer unter 17 °C, läuft er mitten in der Nacht für alle offenen Hähne. In einer Stunde gekippt ist das gut möglich. (abgeleitet)'
+          : 'Er springt erst an, wenn es im Wohnzimmer unter 17 °C fällt. Ob das in fünf Minuten passiert, hängt davon ab, wie kalt es draußen ist. (abgeleitet)', kipp ? 'schlecht' : '');
+      } else {
+        h += glied(CHEF, 'Chef:', 'Er merkt nichts, solange die Tür zum Wohnzimmer zu ist. (abgeleitet)', 'gut');
+        h += glied(KESSEL, 'Kessel:', 'Er macht weiter wie vorher. Der Griff im Raum spürt die Kälte und öffnet, warm wird der Heizkörper aber nur, wenn der Kessel ohnehin läuft.' + (kipp ? ' Läuft er, heizt dieser Heizkörper eine Stunde lang zum Fenster hinaus.' : '') + ' (abgeleitet)', kipp ? 'warn' : '');
+      }
+      h += kipp
+        ? glied('🧱', 'Wand:', 'Die Wand am Fenster kühlt aus. Dort schlägt sich Feuchte nieder, und Schimmel kann wachsen. Lange gekippte Fenster treiben die Heizkosten drastisch hoch. (UBA)', 'schlecht')
+        : glied('🧱', 'Wand:', 'Die feuchte Luft ist draußen, die Wände bleiben warm: viel Luftwechsel in kurzer Zeit. (UBA)', 'gut');
+      if (!kipp && r === 'sz') h += glied('🛏️', 'Wann:', 'Morgens nach dem Aufstehen 5–10 Minuten, dazu vor dem Schlafengehen. Die Tür bleibt zu. (UBA)', 'gut');
+      if (!kipp && r === 'kb') h += glied('🚿', 'Wann:', 'Während und direkt nach Duschen oder Kochen 5–10 Minuten weit auf, Tür zu. (UBA)', 'gut');
+      if (!kipp && r === 'wz') h += glied('🕰️', 'Wann:', '2–3-mal am Tag etwa 5 Minuten wie jeder Raum (UBA). Kurz halten, dann hat der Kessel wenig zu tun.', '');
+      p.querySelector('.kette').innerHTML = h;
+      // Szene dazu: gewählter Raum mit offenem oder gekipptem Fenster, Griffe auf den Startwerten (Spickzettel)
+      var bild = p.querySelector('.szene-bild');
+      if (bild && window.HK && window.HK.szene) {
+        var kessel = r !== 'wz' ? 'gleich' : (soll === 20 || kipp ? true : '?');
+        var f = function (id) { return id === r ? (kipp ? 'kipp' : 'auf') : 'zu'; };
+        bild.innerHTML = window.HK.szene({ kessel: kessel, uhr: soll === 20 ? '18:30' : '23:10', raeume: [
+          { name: 'Wohnzimmer', kurz: 'Wohnen', warm: kessel === true, griff: 5, chef: true, fenster: f('wz') },
+          { name: 'Schlafzimmer', kurz: 'Schlafen', warm: kessel === true, griff: 2, fenster: f('sz') },
+          { name: 'Küche mit Bad', kurz: 'Küche/Bad', warm: kessel === true, griff: 3, fenster: f('kb') }] }, p.dataset.look || 'echt');
+      }
+    };
+    p.querySelectorAll('[data-look]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        p.dataset.look = b.dataset.look;
+        p.querySelectorAll('[data-look]').forEach(function (x) { x.classList.toggle('aktiv', x === b); x.setAttribute('aria-pressed', x === b); });
+        rechne();
+      });
+    });
+    p.querySelectorAll('[data-gruppe]').forEach(function (g) {
+      g.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          wahl[g.dataset.gruppe] = b.dataset.wert;
+          g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('aktiv', x === b); x.setAttribute('aria-pressed', x === b); });
+          rechne();
+        });
+      });
+    });
+    rechne();
+  });
+
+  // Prüfweg: <div class="pruefweg" data-pruefweg> mit <div class="schritt" data-id>; Knöpfe mit data-weiter
+  // führen zum nächsten Schritt. Gezeigt wird nur der gegangene Weg; ein Klick weiter oben kürzt ihn.
+  document.querySelectorAll('[data-pruefweg]').forEach(function (w) {
+    var schritte = w.querySelectorAll('.schritt'), weg = ['start'];
+    var zeige = function () {
+      schritte.forEach(function (s) { s.hidden = weg.indexOf(s.dataset.id) < 0; });
+      w.querySelectorAll('[data-weiter]').forEach(function (b) {
+        var gewaehlt = weg.indexOf(b.dataset.weiter) >= 0;
+        b.classList.toggle('aktiv', gewaehlt); b.setAttribute('aria-pressed', gewaehlt);
+      });
+    };
+    w.querySelectorAll('[data-weiter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var hier = b.closest('.schritt').dataset.id;
+        weg = weg.slice(0, weg.indexOf(hier) + 1).concat(b.dataset.weiter);
+        zeige();
+        var ziel = w.querySelector('[data-id="' + b.dataset.weiter + '"]');
+        if (ziel && ziel.scrollIntoView) ziel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    });
+    var neu = w.querySelector('.neu');
+    if (neu) neu.addEventListener('click', function () { weg = ['start']; zeige(); });
+    zeige();
+  });
+})();
+
+// Heizkreis – Lagen (Umbau 15.12.2026): Jede Lektion endet mit einer Lage am Bild.
+// <div class="lage" data-lage="n"> steht nach den Fragen. Sie öffnet sich, sobald die Spielrunde der Lektion
+// geschafft ist (Ereignis „runde-geschafft“). Man dreht, schiebt oder tippt, bis der richtige Zustand steht;
+// die Seite prüft ihn bei jeder Änderung selbst und gibt bei einem Fehlgriff einen Hinweis statt der Lösung.
+// Jede Lage hat: Ausgangszustand (start), Bedienung (knoepfe), Bild (bild), Ziele und Hinweis (pruefe).
+(function () {
+  var HK = window.HK || {};
+  var STUFE = { 0: -99, 1: 12, 2: 16, 3: 20, 4: 24, 5: 28 };
+  var STUFE_KURZ = ['✱', '1', '2', '3', '4', '5'];
+
+  var LAGEN = {
+    1: {
+      titel: 'Lage 1 · Sparzeit',
+      kopf: 'Der Kessel läuft, mitten in der Nacht.',
+      text: 'Sparzeit, 23:10. Im Wohnzimmer sind 16,5 °C, der Chef will 17. Haltet das Schlafzimmer kühl. Dreht an den Griffen.',
+      start: function () { return { wzg: 5, szg: 3 }; },
+      rechne: function (z) {
+        var wz = 16.5, sz = 15.5, kessel = wz < 17;
+        return { kessel: kessel, wzWarm: kessel && wz < STUFE[z.wzg], szWarm: kessel && sz < STUFE[z.szg], wz: wz, sz: sz };
+      },
+      bild: function (z, r, look) {
+        return HK.szene({ kessel: r.kessel, uhr: '23:10', raeume: [
+          { name: 'Wohnzimmer', kurz: 'Wohnen', temp: r.wz, warm: r.wzWarm, griff: z.wzg, chef: true },
+          { name: 'Schlafzimmer', kurz: 'Schlafen', temp: r.sz, warm: r.szWarm, griff: z.szg }] }, look);
+      },
+      knoepfe: [{ feld: 'wzg', name: 'Griff Wohnzimmer', min: 0, max: 5 }, { feld: 'szg', name: 'Griff Schlafzimmer', min: 0, max: 5 }],
+      pruefe: function (z, r) {
+        var ziele = [{ text: 'Wohnzimmer-Griff ganz offen', ok: z.wzg === 5 }, { text: 'Schlafzimmer bleibt kühl', ok: !r.szWarm }];
+        var hinweis = '';
+        if (z.wzg < 5) hinweis = 'Regel 2: Im Wohnzimmer bleibt der Griff ganz offen. Sonst wird der Chef nie zufrieden, und der Kessel läuft immer weiter.';
+        else if (r.szWarm) hinweis = 'Der Kessel läuft für jeden Hahn, der offen ist. Welcher lässt gerade durch, obwohl es dort warm genug ist?';
+        return { ziele: ziele, hinweis: hinweis, geloest: ziele.every(function (g) { return g.ok; }),
+          gut: 'Gelöst ✓ Der Kessel läuft weiter, aber nur noch fürs Wohnzimmer. Dass er nachts läuft, ist gewollt. Was das fürs Schlafzimmer heißt, prüft ihr in Lektion 3.' };
+      }
+    },
+    2: {
+      titel: 'Lage 2 · Dampf',
+      kopf: 'Gerade geduscht und gekocht.',
+      text: 'Heizzeit, 18:30. In Küche und Bad hängt Dampf. Lüftet ihn hinaus, ohne die ganze Wohnung mitzuheizen. Tippt die Fenster an.',
+      start: function () { return { wz: 'zu', sz: 'zu', kb: 'zu' }; },
+      rechne: function (z) {
+        var kessel = z.wz !== 'zu' ? true : 'gleich';
+        return { kessel: kessel, warm: kessel === true, dampf: z.kb !== 'auf' };
+      },
+      bild: function (z, r, look) {
+        return HK.szene({ kessel: r.kessel, uhr: '18:30', raeume: [
+          { name: 'Wohnzimmer', kurz: 'Wohnen', warm: r.warm, griff: 5, chef: true, fenster: z.wz },
+          { name: 'Schlafzimmer', kurz: 'Schlafen', warm: r.warm, griff: 2, fenster: z.sz },
+          { name: 'Küche mit Bad', kurz: 'Küche/Bad', warm: r.warm, griff: 3, fenster: z.kb, dampf: r.dampf }] }, look);
+      },
+      extra: function (z) {
+        var raum = [['kb', 'Küche mit Bad'], ['wz', 'Wohnzimmer'], ['sz', 'Schlafzimmer']], st = [['zu', 'zu'], ['kipp', 'gekippt'], ['auf', 'weit auf']];
+        return '<div class="lage-fenster">' + raum.map(function (r) {
+          return '<div class="lage-wahl" role="group" aria-label="Fenster ' + r[1] + '"><small>Fenster ' + r[1] + '</small><div>' + st.map(function (x) {
+            return '<button type="button" data-fenster="' + r[0] + '" data-wert="' + x[0] + '" class="' + (z[r[0]] === x[0] ? 'aktiv' : '') + '" aria-pressed="' + (z[r[0]] === x[0]) + '">' + x[1] + '</button>';
+          }).join('') + '</div></div>';
+        }).join('') + '</div>';
+      },
+      binde: function (el, z, male) {
+        el.querySelectorAll('[data-fenster]').forEach(function (b) { b.addEventListener('click', function () { z[b.dataset.fenster] = b.dataset.wert; male(); }); });
+      },
+      pruefe: function (z, r) {
+        var ziele = [{ text: 'Dampf aus Küche und Bad ist draußen', ok: z.kb === 'auf' }, { text: 'Der Chef merkt nichts', ok: z.wz === 'zu' }];
+        var hinweis = '';
+        if (z.wz !== 'zu') hinweis = 'Regel 3: Das Wohnzimmerfenster weckt den Chef. Dann ruft er den Kessel, und jeder offene Hahn heizt mit.';
+        else if (z.kb === 'kipp') hinweis = 'Gekippt dauert es Stunden, und die Wand am Fenster kühlt aus. Für Dampf: kurz und weit auf.';
+        else if (z.kb === 'zu') hinweis = 'Der Dampf ist noch drin. Wo entsteht er?';
+        return { ziele: ziele, hinweis: hinweis, geloest: ziele.every(function (g) { return g.ok; }),
+          gut: 'Gelöst ✓ Weit auf, 5–10 Minuten, Tür zu. Der Chef merkt nichts (Regel 4), die Wand bleibt warm.' };
+      }
+    },
+    3: {
+      titel: 'Lage 3 · Detektiv',
+      kopf: 'Griff zu, und trotzdem heiß.',
+      text: 'Ein Spielfall: Sparzeit, 23 Uhr. Der Heizkörper im Schlafzimmer ist heiß. Tippt die Prüfschritte in der richtigen Reihenfolge an, dann zeigt auf den Schuldigen.',
+      start: function () { return { weg: [], verdacht: null, fehl: '' }; },
+      rechne: function () { return {}; },
+      bild: function (z) {
+        var letzt = z.weg[z.weg.length - 1];
+        if (letzt === 'sz') return HK.anfassen('sz');
+        if (letzt === 'wz') return HK.anfassen('wz');
+        if (letzt === 'stift') return HK.stift();
+        return HK.griff({ stufe: 0, label: 'Drehgriff im Schlafzimmer' });
+      },
+      SCHRITTE: { griff: ['Griff im Schlafzimmer auf ✱ drehen', 'Steht auf ✱, also zu.'],
+        stift: ['Kopf ab, Stift hineindrücken', 'Er bewegt sich nicht.'],
+        sz: ['Nach einer Stunde Schlafzimmer oben anfassen', 'Heiß, man zieht die Hand weg.'],
+        wz: ['Wohnzimmer zum Vergleich anfassen', 'Warm: Der Kessel läuft.'] },
+      REIHE: ['griff', 'sz', 'wz', 'stift'],
+      extra: function (z) {
+        var L = LAGEN[3], h = '<ol class="lage-weg">';
+        z.weg.forEach(function (k) { h += '<li><b>' + L.SCHRITTE[k][0] + '</b><span>' + L.SCHRITTE[k][1] + '</span></li>'; });
+        h += '</ol>';
+        if (z.weg.length < 4) h += '<div class="lage-schritte">' + Object.keys(L.SCHRITTE).filter(function (k) { return z.weg.indexOf(k) < 0; }).map(function (k) {
+          return '<button type="button" data-schritt="' + k + '">' + L.SCHRITTE[k][0] + '</button>';
+        }).join('') + '</div>';
+        else h += '<div class="lage-wahl" role="group" aria-label="Wer war es?"><small>Wer war es?</small><div class="senkrecht">' +
+          [['kessel', 'Der Kessel läuft nachts'], ['stift', 'Der Ventilstift klemmt'], ['kopf', 'Der Kopf ist verdeckt']].map(function (v) {
+            return '<button type="button" data-verdacht="' + v[0] + '" class="' + (z.verdacht === v[0] ? 'aktiv' : '') + '">' + v[1] + '</button>';
+          }).join('') + '</div></div>';
+        return h;
+      },
+      binde: function (el, z, male) {
+        var L = LAGEN[3];
+        el.querySelectorAll('[data-schritt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var k = b.dataset.schritt, soll = L.REIHE[z.weg.length];
+            if (k === soll) { z.weg.push(k); z.fehl = ''; } else z.fehl = k;
+            male();
+          });
+        });
+        el.querySelectorAll('[data-verdacht]').forEach(function (b) { b.addEventListener('click', function () { z.verdacht = b.dataset.verdacht; male(); }); });
+      },
+      pruefe: function (z) {
+        var ziele = [{ text: 'Prüfweg in der richtigen Reihenfolge (' + z.weg.length + ' von 4)', ok: z.weg.length === 4 }, { text: 'Den Schuldigen gefunden', ok: z.verdacht === 'stift' }];
+        var hinweis = '', soll = LAGEN[3].REIHE[z.weg.length];
+        if (z.fehl) hinweis = {
+          griff: 'Erst muss klar sein, dass der Griff wirklich zu ist.',
+          sz: 'Erst muss klar sein, dass der Griff wirklich zu ist.',
+          wz: soll === 'griff' ? 'Erst muss klar sein, dass der Griff wirklich zu ist.' : 'Erst prüft ihr, ob das Schlafzimmer überhaupt heiß ist.',
+          stift: soll === 'griff' ? 'Erst muss klar sein, dass der Griff wirklich zu ist.' : soll === 'sz' ? 'Erst prüft ihr, ob das Schlafzimmer überhaupt heiß ist.' : 'Bevor ihr am Ventil schraubt: Läuft der Kessel gerade? Das zeigt euch ein anderer Heizkörper.'
+        }[z.fehl];
+        else if (z.verdacht === 'kessel') hinweis = 'Der Kessel darf nachts laufen, der Chef will 17 °C. Heiß durch einen Griff auf ✱ wird es aber nur, wenn das Ventil durchlässt. Regel 5.';
+        else if (z.verdacht === 'kopf') hinweis = 'Der verdeckte Kopf ist schon ausgeschieden: Er misst wärmer und schließt früher. Und auf ✱ spielt er keine Rolle.';
+        return { ziele: ziele, hinweis: hinweis, geloest: ziele.every(function (g) { return g.ok; }),
+          gut: 'Gelöst ✓ Der Ventilstift klemmt. Kopf wieder drauf und dem Vermieter Bescheid geben.' };
+      }
+    }
+  };
+  window.HK = HK; HK.LAGEN = LAGEN;
+
+  document.querySelectorAll('[data-lage]').forEach(function (box) {
+    var L = LAGEN[box.dataset.lage]; if (!L) return;
+    var lektion = box.closest('.lektion') || document.body;
+    var z, look = 'echt', offen = false;
+    // Gedruckt und vor der Runde: nur die Aufgabe
+    box.innerHTML = '<div class="lage-zu"><b>🔒 ' + L.titel + '</b><span>Öffnet sich, sobald die Spielrunde geschafft ist.</span></div>' +
+      '<div class="lage-druck"><b>' + L.titel + ':</b> ' + L.text + '</div><div class="lage-spiel" hidden></div>';
+    var spiel = box.querySelector('.lage-spiel');
+    var male = function () {
+      var r = L.rechne(z), e = L.pruefe(z, r), h = '';
+      h += '<div class="lage-kopf glas"><div class="sr-nr">' + L.titel + '</div><h3>' + L.kopf + '</h3><p>' + L.text + '</p></div>';
+      if (!L.SCHRITTE) h += '<div class="look" role="group" aria-label="Ansicht"><button type="button" data-look="echt" class="' + (look === 'echt' ? 'aktiv' : '') + '" aria-pressed="' + (look === 'echt') + '">Echt</button><button type="button" data-look="ir" class="' + (look === 'ir' ? 'aktiv' : '') + '" aria-pressed="' + (look === 'ir') + '">Wärmebild</button></div>';
+      h += '<div class="lage-bild glas' + (L.knoepfe || L.SCHRITTE ? '' : '') + (L.SCHRITTE ? ' klein' : '') + '">' + (L.bild ? L.bild(z, r, look) : '') + '</div>';
+      h += '<ul class="lage-ziele glas">' + e.ziele.map(function (g) { return '<li class="' + (g.ok ? 'ok' : '') + '"><i>' + (g.ok ? '✓' : '✗') + '</i>' + g.text + '</li>'; }).join('') + '</ul>';
+      if (L.knoepfe) h += '<div class="lage-knoepfe">' + L.knoepfe.map(function (k) {
+        var wert = z[k.feld];
+        return '<div class="lage-knopf"><small>' + k.name + '</small><b>' + (k.werte ? k.werte[wert] : STUFE_KURZ[wert]) + '</b><div><button type="button" data-feld="' + k.feld + '" data-d="-1" aria-label="' + k.name + ' zudrehen"' + (wert <= k.min ? ' disabled' : '') + '>−</button><button type="button" data-feld="' + k.feld + '" data-d="1" aria-label="' + k.name + ' aufdrehen"' + (wert >= k.max ? ' disabled' : '') + '>+</button></div></div>';
+      }).join('') + '</div>';
+      if (L.extra) h += L.extra(z, r);
+      h += e.geloest ? '<div class="lage-gut" role="status">' + e.gut + '<span>Weiter geht es unten.</span></div>' : (e.hinweis ? '<div class="lage-hinweis" role="status">💡 ' + e.hinweis + '</div>' : '');
+      h += '<button type="button" class="lage-neu">Lage neu starten</button>';
+      spiel.innerHTML = h;
+      box.classList.toggle('geloest', e.geloest);
+      spiel.querySelectorAll('[data-d]').forEach(function (b) {
+        b.addEventListener('click', function () { z[b.dataset.feld] += parseInt(b.dataset.d, 10); male(); });
+      });
+      spiel.querySelectorAll('[data-look]').forEach(function (b) { b.addEventListener('click', function () { look = b.dataset.look; male(); }); });
+      if (L.binde) L.binde(spiel, z, male);
+      spiel.querySelector('.lage-neu').addEventListener('click', function () { z = L.start(); male(); });
+    };
+    var oeffne = function () {
+      if (offen) return; offen = true;
+      z = L.start(); box.classList.add('offen'); spiel.hidden = false; male();
+    };
+    lektion.addEventListener('runde-geschafft', oeffne);
+  });
+})();
+
+// Kurs: Es ist immer nur ein Teil sichtbar (<section class="lektion|abschluss|spickzettel">).
+// Oben steht nur, wo man ist; weiter geht es über den Kasten am Ende jeder Lektion.
+// Ein Link auf #lektion-2 oder auf einen Anker darin (#l2-q1, #l2-teil-3) öffnet den passenden Teil.
+// Ohne JavaScript und beim Drucken bleibt alles untereinander sichtbar.
+(function () {
+  var teile = [].slice.call(document.querySelectorAll('section.lektion, section.abschluss, section.spickzettel'));
+  var lektionen = teile.filter(function (t) { return t.classList.contains('lektion'); });
+  var punkte = [].slice.call(document.querySelectorAll('header.kurs .punkte-reihe i'));
+  var standText = document.querySelector('header.kurs .stand-text');
+  var zurueck = document.querySelector('[data-zurueck]');
+  if (!teile.length) return;
+  var stand = function (t) { var p = t.querySelector('.punkte'); return p ? p.textContent : ''; };
+  var zeige = function (scrollen) {
+    var ziel = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    var teil = (ziel && ziel.closest('section.lektion, section.abschluss, section.spickzettel')) || teile[0];
+    teile.forEach(function (t) { t.hidden = t !== teil; });
+    var nr = parseInt(teil.dataset.nr || '0', 10);
+    if (nr && zurueck) { zurueck.setAttribute('href', '#' + teil.id); zurueck.textContent = '← Zurück zu Lektion ' + nr; }
+    punkte.forEach(function (p, i) {
+      p.classList.toggle('jetzt', i + 1 === nr);
+      p.classList.toggle('da', nr ? i + 1 < nr : teil.classList.contains('abschluss'));
+    });
+    if (standText) standText.textContent = nr ? 'Lektion ' + nr + ' von ' + lektionen.length
+      : teil.classList.contains('abschluss') ? 'Abschluss' : 'Spickzettel';
+    teil.querySelectorAll('[data-quizstand]').forEach(function (q) { q.textContent = 'Quiz: ' + stand(teil); });
+    document.querySelectorAll('[data-quiz]').forEach(function (z) { z.textContent = stand(document.getElementById(z.dataset.quiz)); });
+    if (!scrollen) return;
+    if (ziel && ziel !== teil) ziel.scrollIntoView();
+    else window.scrollTo(0, 0);
+  };
+  // Der Quizstand im Kasten unten zählt mit, während man antwortet.
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.frage, .spielrunde')) setTimeout(function () { zeige(false); }, 0);
+  });
+  document.addEventListener('quizstand', function () { zeige(false); });
+  window.addEventListener('hashchange', function () { zeige(true); });
+  zeige(!!location.hash);
+})();
+
+</script>
+</body>
+</html>

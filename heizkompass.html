@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heizkompass</title>
+<meta name="claude:search" content="Ein freundliches Handbuch für eine Gasheizung mit Wandregler, gebaut fürs Handy. Oben steht, was die Heizung gerade tut. Darunter vier große Knöpfe: Ich gehe, Ich bin wieder da, Ich lüfte, Heute länger warm. Jede Antwort hat einen Satz, eine Zeichnung des echten Reglers und höchstens drei Schritte. Dazu Seltenes, Nachschlagen und eine Anleitung zum Einrichten Schritt für Schritt. Helle Morgenfarben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F0,#1E1A16);--card:light-dark(#FFFFFF,#2A2420);--ink:light-dark(#3D3A36,#F5EDE3);--soft:light-dark(#6E6860,#BDB3A7);
+--line:light-dark(#EFE4D6,#3B332C);--sun:#F5B83D;--warm:#F28C6B;--cool:#7FB3D5;
+--sunbg:light-dark(#FDEBC4,#4A3B1E);--warmbg:light-dark(#FCE1D7,#4A2C22);--coolbg:light-dark(#DDEBF5,#22343F);--greybg:light-dark(#ECE8E3,#3A3530);
+--akzent:light-dark(#B4532F,#F5A486);
+--shadow:light-dark(0 2px 6px rgba(120,80,30,.06),0 2px 6px rgba(0,0,0,.3)),light-dark(0 10px 28px rgba(120,80,30,.08),0 10px 28px rgba(0,0,0,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:0 16px 28px}
+a{color:inherit}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 var(--sun)}
+
+/* Kopf */
+.kopf{display:flex;align-items:center;gap:8px;padding:14px 2px 10px;font-size:15px;font-weight:800;color:var(--soft)}
+.kopf svg{width:26px;height:26px;flex:none}
+
+/* Jetzt-Karte */
+.jetzt{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 14px;box-shadow:var(--shadow)}
+.jetzt.heiz{background:linear-gradient(135deg,var(--sunbg),var(--warmbg))}
+.jetzt.spar{background:linear-gradient(135deg,var(--coolbg),var(--card))}
+.jetzt small{display:block;font-size:14px;font-weight:800;color:var(--soft)}
+.jetzt b{display:block;font-size:clamp(28px,8vw,38px);line-height:1.08;font-weight:800;margin:2px 0 6px}
+.jetzt p{margin:0;font-weight:700;max-width:30ch}
+.band{position:relative;display:flex;height:14px;border-radius:99px;overflow:visible;margin-top:14px;background:var(--cool)}
+.band i{display:block;height:100%}
+.band i:first-child{border-radius:99px 0 0 99px}
+.band i.h{background:linear-gradient(90deg,#F7C55E,var(--warm))}
+.band .zeiger{position:absolute;top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.uhr{position:relative;height:20px;font-size:13px;font-weight:800;color:var(--soft);margin-top:4px}
+.uhr span{position:absolute;transform:translateX(-50%)}
+
+/* Vier Knöpfe */
+h2{font-size:22px;line-height:1.2;font-weight:800;margin:22px 2px 10px}
+.knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.knoepfe button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:132px;padding:14px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);cursor:pointer}
+.knoepfe button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.knoepfe svg{width:44px;height:44px;flex:none}
+.knoepfe b{font-size:19px;line-height:1.15;font-weight:800;flex:1}
+.chip{flex:none;font-size:13px;font-weight:800;line-height:1.2;padding:4px 10px;border-radius:99px;color:#2E2A26}
+.chip.gelb{background:var(--sun)}.chip.grau{background:#C9C4BE}.chip.blau{background:var(--cool)}
+
+/* Listen */
+.liste-titel{font-size:15px;font-weight:800;color:var(--soft);margin:22px 4px 8px}
+.liste{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.liste li+li{border-top:1px solid var(--line)}
+.liste button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px 12px 16px;cursor:pointer;font-weight:700;line-height:1.3}
+.liste button span{flex:1}
+.liste button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.weiter{flex:none;width:20px;height:20px;color:var(--soft)}
+
+/* Antwortseite */
+.leiste{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
+.zurueck{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 16px 0 10px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-weight:800;cursor:pointer;flex:none}
+.zurueck:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.zurueck svg{width:22px;height:22px}
+.leiste small{font-size:14px;font-weight:800;color:var(--soft);line-height:1.25}
+.haupt{font-size:27px;line-height:1.18;font-weight:800;margin:6px 2px 14px}
+figure.bild{margin:0 -16px 14px;padding:0}
+figure.bild svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;font-weight:700;color:var(--soft);text-align:center;margin-top:6px;padding:0 16px}
+ol.schritte{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+ol.schritte li{display:flex;gap:12px;align-items:flex-start;font-weight:700}
+.nr{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--sunbg)}
+.check,.warn{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-weight:700}
+.check{background:var(--sunbg)}.warn{background:var(--warmbg)}
+.check i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--sun);margin-top:6px;box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 35%,transparent)}
+.check.rot i{background:#F0301E;box-shadow:0 0 0 5px color-mix(in srgb,#F0301E 25%,transparent)}
+.check.blau{background:var(--coolbg)}.check.blau i{background:var(--cool);box-shadow:0 0 0 5px color-mix(in srgb,var(--cool) 35%,transparent)}
+.warn i{flex:none;width:13px;height:13px;margin-top:6px;border-radius:3px;background:var(--warm);transform:rotate(45deg)}
+.info{background:var(--greybg);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.info p{margin:2px 0 0}
+details.mehr{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin:0 0 12px}
+details.mehr summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:12px 16px;font-weight:800;cursor:pointer}
+details.mehr summary::-webkit-details-marker{display:none}
+details.mehr summary svg{flex:none;width:20px;height:20px;transition:transform .2s}
+details.mehr[open] summary svg{transform:rotate(180deg)}
+details.mehr .innen{padding:0 16px 14px}
+h3{font-size:17px;line-height:1.3;font-weight:800;margin:14px 0 2px}
+details.mehr h3:first-child{margin-top:2px}
+.seite p{margin:0 0 8px}
+.sprung{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin:4px 0 12px;padding:12px 14px;border-radius:14px;font-weight:800;line-height:1.3;background:var(--sunbg);cursor:pointer}
+.sprung:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ableitung{font-size:15px;color:var(--soft)}
+
+/* Tabellen */
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:800;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:800}
+table.neu td:last-child{font-weight:800;color:var(--akzent)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;color:var(--soft);font-size:13px}}
+.skala{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 6px}
+.skala div{border-radius:10px;padding:8px 2px;text-align:center;color:#2E2A26;line-height:1.2}
+.skala b{display:block;font-size:20px}
+.skala span{font-size:13px;font-weight:700}
+
+/* So hängt es zusammen */
+.glied{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.glied svg{flex:none;width:58px;height:58px}
+.glied p{margin:2px 0 0}
+.fluss{margin:0 0 0 42px !important;padding:10px 0 10px 18px;border-left:3px dashed var(--warm);font-size:15px;font-weight:700;color:var(--soft)}
+.regeln{display:grid;gap:10px;margin:16px 0 12px}
+.regeln article{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.regeln h3{margin-top:0}
+.regeln p{margin:0}
+
+/* Wahl Frühling / Herbst */
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:var(--greybg);margin:0 0 14px}
+.wahl button{all:unset;box-sizing:border-box;min-height:44px;border-radius:99px;text-align:center;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.wahl button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow)}
+.wahl button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.wahl.zeit{grid-template-columns:repeat(3,1fr);border-radius:18px;margin:14px 0 0}
+.wahl.zeit button{border-radius:14px;padding:6px 2px;line-height:1.15}
+.wahl.zeit button span{display:block;font-size:12px;font-weight:700;color:var(--soft)}
+.zeit-zeile{margin:0 0 6px}.zeit-zeile small{display:block;font-size:14px;font-weight:800;color:var(--soft);margin:0 2px}
+.zeit-zeile .wahl.zeit{margin-top:6px}
+
+/* Schrittfolge */
+.folge-kopf{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:14px;font-weight:800;color:var(--soft)}
+.punkte{display:flex;gap:5px;flex:1;justify-content:flex-end}
+.punkte i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.punkte i.an{background:var(--sun)}
+.folge h3.titel{font-size:22px;margin:0 0 12px}
+.folge-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.folge-nav button{all:unset;box-sizing:border-box;min-height:52px;border-radius:16px;text-align:center;font-weight:800;cursor:pointer;display:grid;place-items:center;background:var(--greybg)}
+.folge-nav button.vor{background:var(--sun);color:#2E2A26}
+.folge-nav button:disabled{opacity:.4;cursor:default}
+.folge-nav button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* Zeichnung: leuchtender Ring */
+.halo{animation:puls 1.6s ease-in-out infinite}
+@keyframes puls{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.halo{animation:none}details.mehr summary svg{transition:none}}
+footer{max-width:560px;margin:0 auto;padding:4px 18px 32px;font-size:14px;color:var(--soft)}
+footer ul{margin:6px 0 10px;padding-left:18px}
+footer li{margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- Farbverläufe und Filter für alle Zeichnungen -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="gWand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EC"/><stop offset="1" stop-color="#EAE4D9"/></linearGradient>
+  <linearGradient id="gGehL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EEE0"/><stop offset="1" stop-color="#E5DECA"/></linearGradient>
+  <linearGradient id="gGehR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F1E4"/><stop offset="1" stop-color="#E8E2CE"/></linearGradient>
+  <linearGradient id="gNische" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DED6C1"/><stop offset=".25" stop-color="#E8E1CF"/><stop offset="1" stop-color="#EEE8D9"/></linearGradient>
+  <linearGradient id="gLCD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B2A4"/><stop offset=".3" stop-color="#BAC3B5"/><stop offset="1" stop-color="#C6CEC1"/></linearGradient>
+  <radialGradient id="gKnopf" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#D4CEC1"/><stop offset=".62" stop-color="#B6AFA0"/><stop offset="1" stop-color="#9C9585"/></radialGradient>
+  <linearGradient id="gSteg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDD7CA"/><stop offset=".45" stop-color="#C8C1B2"/><stop offset="1" stop-color="#A39C8C"/></linearGradient>
+  <radialGradient id="gKnopfW" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#EDEBE6"/><stop offset="1" stop-color="#CFCBC3"/></radialGradient>
+  <linearGradient id="gStegW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FBFAF7"/><stop offset=".5" stop-color="#E9E6E0"/><stop offset="1" stop-color="#C6C2BA"/></linearGradient>
+  <radialGradient id="gMetall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8E9498"/><stop offset=".65" stop-color="#4D5357"/><stop offset="1" stop-color="#32373A"/></radialGradient>
+  <radialGradient id="gTaste" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#E4E1DA"/><stop offset=".7" stop-color="#C4C1B9"/><stop offset="1" stop-color="#A8A59D"/></radialGradient>
+  <linearGradient id="gGrau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8C4BC"/><stop offset=".55" stop-color="#ABA79F"/><stop offset="1" stop-color="#8E8A82"/></linearGradient>
+  <linearGradient id="gGelb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE566"/><stop offset=".5" stop-color="#F4D027"/><stop offset="1" stop-color="#DCB412"/></linearGradient>
+  <radialGradient id="gGlutGelb"><stop offset="0" stop-color="#FFE45C"/><stop offset=".35" stop-color="#FFC21A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC21A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlutRot"><stop offset="0" stop-color="#FF6A4D"/><stop offset=".35" stop-color="#F0301E" stop-opacity=".7"/><stop offset="1" stop-color="#F0301E" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlutGruen"><stop offset="0" stop-color="#B8FF8C"/><stop offset=".4" stop-color="#58E03C" stop-opacity=".7"/><stop offset="1" stop-color="#58E03C" stop-opacity="0"/></radialGradient>
+  <!-- Therme -->
+  <linearGradient id="gTherme" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F0EC"/><stop offset="1" stop-color="#E1DFD9"/></linearGradient>
+  <linearGradient id="gModul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F3EF"/><stop offset="1" stop-color="#E4E2DC"/></linearGradient>
+  <linearGradient id="gLCD2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DA66A"/><stop offset=".25" stop-color="#B6BF7E"/><stop offset="1" stop-color="#A3AD6C"/></linearGradient>
+  <linearGradient id="gWippe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE04A"/><stop offset=".5" stop-color="#F2C81C"/><stop offset="1" stop-color="#D9AC0C"/></linearGradient>
+  <!-- Thermostatkopf -->
+  <linearGradient id="gZyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFCBC2"/><stop offset=".18" stop-color="#F2F0EB"/><stop offset=".42" stop-color="#FAF9F6"/><stop offset=".8" stop-color="#DAD6CD"/><stop offset="1" stop-color="#B9B4A9"/></linearGradient>
+  <linearGradient id="gKappe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9E6DF"/><stop offset="1" stop-color="#C9C4BA"/></linearGradient>
+  <linearGradient id="gHk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EFEBE3"/><stop offset="1" stop-color="#E2DDD2"/></linearGradient>
+  <filter id="fPutz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7"/><feDiffuseLighting lighting-color="#FBF7F0" surfaceScale="1.4"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+  <filter id="fSchatten" x="-6%" y="-6%" width="116%" height="122%"><feDropShadow dx="1.4" dy="2.4" stdDeviation="2.2" flood-color="#4A3A20" flood-opacity=".3"/></filter>
+  <filter id="fWeich" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+</defs>
+</svg>
+
+<div id="start">
+<main>
+  <div class="kopf"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#F5B83D" opacity=".3"/><circle cx="13" cy="13" r="7" fill="#F5B83D"/></svg>Heizkompass</div>
+  <section class="jetzt" id="jetzt" aria-live="polite">
+    <small id="j-klein">Gerade jetzt</small>
+    <b id="j-gross"></b>
+    <p id="j-satz"></p>
+    <div class="band" id="band" aria-hidden="true"></div>
+    <div class="uhr" id="uhr" aria-hidden="true"></div>
+    <div id="j-wahl"></div>
+  </section>
+  <h2>Was ist los?</h2>
+  <div class="knoepfe" id="knoepfe"></div>
+  <h3 class="liste-titel">Seltener</h3>
+  <ul class="liste" id="seltener"></ul>
+  <h3 class="liste-titel">Nachschlagen</h3>
+  <ul class="liste" id="nachschlagen"></ul>
+</main>
+<footer>
+<b>Quellen</b>
+<ul>
+<li><a href="https://www.intec-heizung.de/media/pdf/db/cf/3e/Junkers-Cerastar-ZWR-ZSR-18-6-KE-24-6-KE-Installations-und-Wartungsanleitung.pdf">Junkers CERASTAR ZSR/ZWR 18-6 KE, Installations- und Wartungsanleitung</a> (6 720 612 048, 05.02), Kapitel 4.2, 5.3–5.10 und 6</li>
+<li><a href="https://manualslib.com/manual/1089099/Junkers-Tr-100.html?page=7">Junkers TR 100, Bedienungsanleitung</a>, Seiten 5–12, auch für die Farben der Leuchten</li>
+<li>Umweltbundesamt: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/heizen-raumtemperatur">Heizen und Raumtemperatur</a>, <a href="https://www.umweltbundesamt.de/tipp/richtig-lueften">Richtig lüften</a>, <a href="https://www.umweltbundesamt.de/themen/faq-absenkung-der-raumtemperatur-in-herbst-winter">Absenkung der Raumtemperatur</a></li>
+<li>Bundesumweltministerium: <a href="https://www.bundesumweltministerium.de/themen/gesundheit/innenraumluft/richtiges-lueften-und-heizen">Richtiges Lüften und Heizen</a></li>
+</ul>
+Stand 14.12.2026. „Gerade jetzt“ rechnet mit der Uhr deines Handys. Mit Früh, Tag und Abend stellst du selbst ein, für welche Zeit die Antworten gelten. Die Zeichnungen folgen Fotos vom 13. und 14.12.2026 und zeigen die neuen Einstellungen.
+</footer>
+</div>
+
+<div id="seite" hidden><main id="seite-inhalt" class="seite"></main></div>
+
+<script>
+{
+/* ===== Inhaltsliste: jeder Wert steht nur hier ===== */
+const W = {
+  heizbeginn: '06:40', sparbeginn: '22:00', heizen: 20, sparen: 17,
+  frueh: '05:00', aufstehen: '06:30', therme: 'etwa 3',
+  alt: {heizbeginn: '06:00', sparbeginn: '20:00', heizen: 'etwa 18', sparen: 'etwa 15–16'}
+};
+const grad = n => n + ' °C';
+const GRIFFE = [
+  ['Wohnzimmer', 'ganz offen (5)', 'Hier misst der Regler. Ein gedrosselter Griff lässt ihn nie zufrieden sein.'],
+  ['Schlafzimmer', '2', 'Nachts kühl, aber nicht unter 16 °C.'],
+  ['Küche mit Bad', '3', 'Tagsüber wohnlich, zum Duschen nicht ausgekühlt.'],
+  ['Flur', '2', 'Ein Durchgangsraum.'],
+  ['Toilette', '2', 'Kurz genutzt, soll aber nicht auskühlen.']
+];
+const STUFEN = [[1, 12], [2, 16], [3, 20], [4, 24], [5, 28]];
+
+const min = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const probe = new URLSearchParams(location.search).get('uhr');
+const jetztMin = () => {
+  if (probe && /^\d\d:\d\d$/.test(probe)) return min(probe);
+  const d = new Date(); return d.getHours() * 60 + d.getMinutes();
+};
+const uhrPhase = () => { const m = jetztMin(); return m < min(W.heizbeginn) ? 'frueh' : m < min(W.sparbeginn) ? 'heiz' : 'abend'; };
+/* Selbst gewählte Zeit: null heißt, der Uhr des Handys folgen */
+let gewaehlt = null;
+const phase = () => gewaehlt || uhrPhase();
+const ZEITEN = [['frueh', 'Früh', 'vor ' + W.heizbeginn, '05:30'], ['heiz', 'Tag', W.heizbeginn + '–' + W.sparbeginn, '12:00'], ['abend', 'Abend', 'ab ' + W.sparbeginn, '23:00']];
+const NAME = Object.fromEntries(ZEITEN.map(([k, t]) => [k, t]));
+const zeitMin = () => gewaehlt && gewaehlt !== uhrPhase() ? min(ZEITEN.find(z => z[0] === gewaehlt)[3]) : jetztMin();
+const zeitWahl = () => `<div class="wahl zeit" role="group" aria-label="Gilt für">${ZEITEN.map(([k, t, u]) => `<button type="button" data-zeit="${k}" aria-pressed="${phase() === k}">${t}<span>${u}</span></button>`).join('')}</div>`;
+const ZEITSEITEN = ['ich-gehe', 'wieder-da', 'lueften'];
+const uhrText = () => { const m = zeitMin(); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+/* ===== Zeichenhilfen ===== */
+const r2 = n => +n.toFixed(2);
+const P = (cx, cy, r, w) => [r2(cx + r * Math.sin(w * Math.PI / 180)), r2(cy - r * Math.cos(w * Math.PI / 180))];
+const SCHRIFT = 'font-family="Helvetica Neue,Arial,Liberation Sans,sans-serif" fill="#47433D"';
+const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 9}" text-anchor="${o.a || 'middle'}"${o.b ? ' font-weight="700"' : ''} ${SCHRIFT}>${t}</text>`;
+const HALO = ring => `<g class="halo" fill="none" stroke="#F28C6B"><g stroke-width="9" stroke-opacity=".28">${ring}</g><g stroke-width="2.6">${ring}</g></g>`;
+
+const SEG = {0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'};
+function ziffer(x, y, w, h, t, an, farbe = '#24303A', aus = .035) {
+  const H = (yy) => [[x + t * .6, yy], [x + t * 1.1, yy - t / 2], [x + w - t * 1.1, yy - t / 2], [x + w - t * .6, yy], [x + w - t * 1.1, yy + t / 2], [x + t * 1.1, yy + t / 2]];
+  const V = (xx, y0, y1) => [[xx, y0 + t * .6], [xx + t / 2, y0 + t * 1.1], [xx + t / 2, y1 - t * 1.1], [xx, y1 - t * .6], [xx - t / 2, y1 - t * 1.1], [xx - t / 2, y0 + t * 1.1]];
+  const s = {a: H(y + t / 2), g: H(y + h / 2), d: H(y + h - t / 2), f: V(x + t / 2, y, y + h / 2), b: V(x + w - t / 2, y, y + h / 2), e: V(x + t / 2, y + h / 2, y + h), c: V(x + w - t / 2, y + h / 2, y + h)};
+  return Object.entries(s).map(([k, p]) => `<polygon points="${p.map(([a, b]) => r2(a) + ',' + r2(b)).join(' ')}" fill="${farbe}" fill-opacity="${an.includes(k) ? .9 : aus}"/>`).join('');
+}
+function anzeige(zeit) {
+  const h = 22.6, w = 16, t = 2.8, g = 3.4, cw = 5, x0 = 56.6, y0 = 42.3;
+  const z = zeit.replace(':', '');
+  let x = x0, out = '';
+  [...z].forEach((c, i) => {
+    out += ziffer(x, y0, w, h, t, i === 0 && c === '0' ? '' : SEG[c]);
+    x += w + g;
+    if (i === 1) { out += `<rect x="${r2(x)}" y="${r2(y0 + h * .28)}" width="${t}" height="${t}" fill="#24303A" fill-opacity=".86"/><rect x="${r2(x)}" y="${r2(y0 + h * .66)}" width="${t}" height="${t}" fill="#24303A" fill-opacity=".86"/>`; x += cw + g; }
+  });
+  return out;
+}
+/* Drehknopf mit Griffsteg; w = Winkel im Uhrzeigersinn ab 12 Uhr; stil 'weiss' für die Therme */
+function knopf(cx, cy, r, w, bw, zeiger, stil) {
+  const weiss = stil === 'weiss';
+  const bl = r * .9, k = r * .09;
+  const steg = `M${r2(cx - bw / 2)} ${r2(cy - bl + bw / 2)} Q${r2(cx - bw / 2 - k)} ${cy} ${r2(cx - bw / 2)} ${r2(cy + bl - bw / 2)} A${bw / 2} ${bw / 2} 0 0 0 ${r2(cx + bw / 2)} ${r2(cy + bl - bw / 2)} Q${r2(cx + bw / 2 - k)} ${cy} ${r2(cx + bw / 2)} ${r2(cy - bl + bw / 2)} A${bw / 2} ${bw / 2} 0 0 0 ${r2(cx - bw / 2)} ${r2(cy - bl + bw / 2)}Z`;
+  const zy = r2(cy - bl + bw * .62);
+  const spitze = zeiger === 'metall'
+    ? `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .5)}" fill="#D3CFC6"/><circle cx="${cx}" cy="${zy}" r="${r2(bw * .4)}" fill="url(#gMetall)"/><circle cx="${r2(cx - bw * .13)}" cy="${r2(zy - bw * .13)}" r="${r2(bw * .1)}" fill="#fff" opacity=".45"/>`
+    : zeiger === 'gelb'
+    ? `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .42)}" fill="#F3D22B" stroke="#C7A50E" stroke-width=".5"/><circle cx="${r2(cx - bw * .12)}" cy="${r2(zy - bw * .12)}" r="${r2(bw * .12)}" fill="#fff" opacity=".5"/>`
+    : `<circle cx="${cx}" cy="${zy}" r="${r2(bw * .26)}" fill="#ECEAE4" stroke="#8F8A80" stroke-width=".5"/>`;
+  return `<circle cx="${r2(cx + .9)}" cy="${r2(cy + 1.8)}" r="${r2(r + .5)}" fill="#3A2E1A" opacity="${weiss ? .2 : .28}" filter="url(#fWeich)"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${weiss ? 'gKnopfW' : 'gKnopf'})" stroke="${weiss ? '#B5B0A6' : '#8A8374'}" stroke-width=".7"/>
+  <circle cx="${cx}" cy="${cy}" r="${r2(r - 1.3)}" fill="none" stroke="#fff" stroke-opacity="${weiss ? .6 : .22}" stroke-width=".8"/>
+  <g transform="rotate(${r2(w)} ${cx} ${cy})">
+    <path d="${steg}" fill="#2E2414" opacity="${weiss ? .16 : .22}" transform="translate(1.1 1.3)"/>
+    <path d="${steg}" fill="url(#${weiss ? 'gStegW' : 'gSteg'})" stroke="${weiss ? '#B8B3A9' : '#968F7F'}" stroke-width=".5"/>
+    ${spitze}
+  </g>`;
+}
+function bogen(cx, cy, r, von, bis, sw = .9, farbe = '#5A564F') {
+  const [x1, y1] = P(cx, cy, r, von), [x2, y2] = P(cx, cy, r, bis);
+  return `<path d="M${x1} ${y1} A${r} ${r} 0 ${bis - von > 180 ? 1 : 0} 1 ${x2} ${y2}" fill="none" stroke="${farbe}" stroke-width="${sw}"/>`;
+}
+function strich(cx, cy, r, w, l, sw = .9) {
+  const [x1, y1] = P(cx, cy, r, w), [x2, y2] = P(cx, cy, r + l, w);
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5A564F" stroke-width="${sw}" stroke-linecap="round"/>`;
+}
+function lampe(x, y, an, farbe) {
+  return an
+    ? `<circle cx="${x}" cy="${y}" r="9" fill="url(#gGlut${farbe})"/><circle cx="${x}" cy="${y}" r="2.3" fill="${farbe === 'Rot' ? '#FFD2C4' : '#FFF4BF'}"/>`
+    : `<circle cx="${x}" cy="${y}" r="2.1" fill="#262420"/><circle cx="${r2(x - .6)}" cy="${r2(y - .6)}" r=".6" fill="#fff" opacity=".35"/>`;
+}
+
+/* ===== Wandregler TR 100 nach Foto vom 14.12.2026 =====
+   Leuchten laut Anleitung: Dauerheizen rot, Sparbetrieb gelb, „Ein“ bei Heizen rot (aus im Sparbetrieb) */
+const RING = {
+  gelb: '<ellipse cx="333.4" cy="43.6" rx="24" ry="21"/>',
+  grau: '<ellipse cx="292.6" cy="43.6" rx="24" ry="21"/>',
+  heizen: '<circle cx="311.7" cy="144.5" r="49"/>',
+  sparen: '<circle cx="191.1" cy="163.9" r="31.5"/>',
+  uhr: '<rect x="38" y="25" width="180" height="80" rx="12"/><circle cx="49.8" cy="163.5" r="31"/>',
+  links: '<circle cx="49.8" cy="163.5" r="31"/>'
+};
+function regler(o = {}) {
+  const hl = [].concat(o.hl || []), led = [].concat(o.led || []);
+  const hz = o.heizen ?? W.heizen, sp = o.sparen ?? W.sparen, lk = o.links ?? -12;
+  const ring = hl.map(k => RING[k] || '').join('');
+  const L = {sx: 49.8, sy: 163.5}, S = {x: 191.1, y: 163.9}, H = {x: 311.7, y: 144.5};
+  return `<svg viewBox="0 0 392 210" role="img" aria-label="${o.label || 'Der Wandregler im Wohnzimmer'}">
+  <rect width="392" height="210" fill="url(#gWand)"/>
+  <rect width="392" height="210" filter="url(#fPutz)" opacity=".4"/>
+  <g filter="url(#fSchatten)">
+    <rect x="6" y="8" width="228.5" height="186.4" rx="4" fill="url(#gGehL)"/>
+    <rect x="236.4" y="9.6" width="150" height="194.6" rx="4" fill="url(#gGehR)"/>
+  </g>
+  <rect x="6.3" y="8.3" width="227.9" height="185.8" rx="3.8" fill="none" stroke="#D3CAB3" stroke-width=".6"/>
+  <rect x="236.7" y="9.9" width="149.4" height="194" rx="3.8" fill="none" stroke="#D3CAB3" stroke-width=".6"/>
+  <path d="M7.4 190 V12 Q7.4 9.2 10.2 9.2 H230" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+  <path d="M237.8 200 V14 Q237.8 10.8 240.6 10.8 H382" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+  <rect x="11" y="14.6" width="166.7" height="89.2" rx="3" fill="url(#gNische)"/>
+  <path d="M12 104.2 H176.7" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>
+  <rect x="44.2" y="32.4" width="106" height="41.8" rx="1.6" fill="#8F928A"/>
+  <rect x="46.2" y="34.3" width="102" height="38" rx="1" fill="url(#gLCD)"/>
+  <path d="M46.6 35 H147.8" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>
+  ${anzeige(o.uhr || uhrText())}
+  <rect x="181" y="28.7" width="29.6" height="68.7" rx="14.8" fill="#8D8A83" stroke="#6E6B65" stroke-width=".6"/>
+  <rect x="183.4" y="52" width="24.8" height="22" fill="#A19E97"/>
+  <circle cx="195.8" cy="41.6" r="12.1" fill="url(#gTaste)" stroke="#7E7B74" stroke-width=".5"/>
+  <circle cx="195.8" cy="84.5" r="12.1" fill="url(#gTaste)" stroke="#7E7B74" stroke-width=".5"/>
+  <path d="M195.8 36.6 V46.6 M190.8 41.6 H200.8" stroke="#45433E" stroke-width="1.2"/>
+  <path d="M190.8 84.5 H200.8" stroke="#45433E" stroke-width="1.2"/>
+  <rect x="222.3" y="53.1" width="3.6" height="17.5" rx=".6" fill="#3A3732"/>
+  ${bogen(L.sx, L.sy, 27, -2, 56)}${strich(L.sx, L.sy, 27, -2, -4.5)}${strich(L.sx, L.sy, 27, 26, 4)}${strich(L.sx, L.sy, 27, 56, 4)}
+  ${txt(29.5, 131.6, 'Uhr stellen', {a: 'start'})}${txt(68.5, 139.8, 'Heizbeginn', {a: 'start'})}${txt(78.5, 150.6, 'Sparbeginn', {a: 'start'})}
+  ${knopf(L.sx, L.sy, 22.6, lk, 7.6, 'stift')}
+  ${bogen(S.x, S.y, 25.6, -90, 135)}
+  ${[-90, -45, 0, 45, 90].map(w => strich(S.x, S.y, 25.6, w, 3.6)).join('')}${strich(S.x, S.y, 25.6, 135, 3)}
+  ${txt(159.6, 166.6, 'Aus', {a: 'end', b: 1})}${txt(165, 144.6, '10')}${txt(191.4, 132.6, '15°C', {b: 1})}${txt(218, 145.2, '20')}${txt(222.6, 167, '25', {a: 'start'})}${txt(215.8, 190.2, '30', {a: 'start'})}
+  ${txt(170.4, 186.6, 'Spartemperatur', {a: 'end'})}
+  ${knopf(S.x, S.y, 21.6, (sp - 15) * 9, 7.2, 'gelb')}
+  ${lampe(258.1, 36.5, led.includes('grau'), 'Rot')}${lampe(368.2, 37.5, led.includes('gelb'), 'Gelb')}
+  ${txt(257.6, 50.7, 'Ein')}${txt(368.2, 51.9, 'Ein')}
+  <ellipse cx="313.4" cy="46.2" rx="39.5" ry="16.4" fill="#3A2E1A" opacity=".25" filter="url(#fWeich)"/>
+  <path d="M311.7 27.5 A39 16.1 0 0 0 311.7 59.7Z" fill="url(#gGrau)" stroke="#7D7970" stroke-width=".6"/>
+  <path d="M314.5 27.5 A39 16.1 0 0 1 314.5 59.7Z" fill="url(#gGelb)" stroke="#BE9C10" stroke-width=".6"/>
+  <path d="M283 32.5 Q296 28.6 309.8 29.3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M316.4 29.3 Q331 28.6 343.6 32.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>
+  ${txt(276.4, 68.9, 'Dauerheizen')}${txt(351.4, 70.2, 'Sparbetrieb')}
+  ${bogen(H.x, H.y, 41, -135, 90)}
+  ${[-135, -90, -45, 0, 45, 90].map(w => strich(H.x, H.y, 41, w, w === 0 ? 5 : 4)).join('')}
+  ${txt(313, 94.5, '20°C', {b: 1})}${txt(273.7, 109.6, '15')}${txt(352.5, 110.4, '25')}${txt(259.8, 147.6, '10', {a: 'end'})}${txt(363.4, 147.8, '30', {a: 'start'})}${txt(268.9, 189, 'Aus', {b: 1})}
+  ${lampe(346.6, 182.9, led.includes('heizen'), 'Rot')}${txt(352.6, 186.4, 'Ein', {a: 'start'})}
+  ${txt(310.6, 198.8, 'Heizen')}
+  ${knopf(H.x, H.y, 37.6, (hz - 20) * 9, 12, 'metall')}
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+/* ===== Therme CERASTAR, Bedienfeld nach Foto vom 14.12.2026 =====
+   heiz: Winkel des Heizknopfs. Sonne und Schirm (Sommer) −140°, Stufe 3 etwa −18° */
+const THERME = {sommer: -140, drei: -18};
+function therme(o = {}) {
+  const hz = o.heiz ?? THERME.drei;
+  const H = {x: 118, y: 126}, WW = {x: 212, y: 126};
+  const skala = (c, mitZahlen) => {
+    let s = bogen(c.x, c.y, 34, -140, 98, 1.6, '#3F4449');
+    for (let k = 0; k < 5; k++) { const a = 100 + k * 7.5; s += bogen(c.x, c.y, 35.5, a, a + 5, 3 + k * 1.1, '#3F4449'); }
+    const [dx, dy] = P(c.x, c.y, 34, 92); s += `<circle cx="${dx}" cy="${dy}" r="3.2" fill="#2F3337"/>`;
+    s += txt(...P(c.x, c.y + 3, 47, 130), 'max', {s: 8.5, b: 1});
+    if (mitZahlen) {
+      [['1', -103], ['2', -62], ['3', -18], ['4', 22], ['5', 58]].forEach(([t, a]) => { s += strich(c.x, c.y, 34, a, 3.5, 1.4) + txt(...P(c.x, c.y + 3.2, 43, a), t, {s: 9, b: 1}); });
+      s += txt(...P(c.x, c.y + 3, 44, 92).map((v, i) => i ? v : v + 3), 'E', {s: 9, b: 1});
+      const [sx, sy] = P(c.x, c.y, 45, -140);
+      s += `<g stroke="#3F4449" stroke-width="1" fill="none"><circle cx="${sx}" cy="${r2(sy - 4)}" r="2.4"/>${[0, 60, 120, 180, 240, 300].map(a => { const [x1, y1] = P(sx, sy - 4, 3.6, a), [x2, y2] = P(sx, sy - 4, 5.4, a); return `<path d="M${x1} ${y1} L${x2} ${y2}"/>`; }).join('')}<path d="M${r2(sx - 5)} ${r2(sy + 6)} Q${sx} ${r2(sy)} ${r2(sx + 5)} ${r2(sy + 6)} Z M${sx} ${r2(sy + 4)} V${r2(sy + 11)}"/></g>`;
+    }
+    return s;
+  };
+  const ring = o.hl === 'heiz' ? `<circle cx="${H.x}" cy="${H.y}" r="40"/>` : '';
+  return `<svg viewBox="0 0 420 200" role="img" aria-label="${o.label || 'Das Bedienfeld der Therme'}">
+  <rect width="420" height="200" fill="url(#gTherme)"/>
+  <path d="M6 30 Q210 6 414 30 V196 H6Z" fill="#E9E7E2" stroke="#CFCCC5" stroke-width=".8"/>
+  <path d="M8 31 Q210 8 412 31" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>
+  <rect x="200" y="16" width="16" height="7" rx="1" fill="#2B2A28"/>
+  <rect x="12" y="38" width="398" height="150" rx="3" fill="#CFCCC4"/>
+  <g filter="url(#fSchatten)">
+    <rect x="16" y="41" width="58" height="143" rx="2" fill="url(#gModul)"/>
+    <rect x="77" y="41" width="180" height="143" rx="2" fill="url(#gModul)"/>
+    <rect x="261" y="43" width="102" height="139" rx="5" fill="url(#gModul)"/>
+    <rect x="367" y="43" width="39" height="139" rx="2" fill="url(#gModul)"/>
+  </g>
+  <!-- Hauptschalter -->
+  <path d="M41.5 49 A5 5 0 1 0 48.5 49 M45 46 V52" fill="none" stroke="#4A4D50" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="45" cy="62" r="8" fill="url(#gGlutGruen)"/><rect x="40" y="60.5" width="10" height="3.2" rx=".6" fill="#7CF05A"/>
+  ${txt(37, 85, '0', {s: 10, b: 1})}${txt(52, 85, 'I', {s: 10, b: 1})}
+  <circle cx="45" cy="110" r="21" fill="#DEDCD6"/>
+  ${knopf(45, 110, 17, 22, 7, 'gelb', 'weiss')}
+  <rect x="20" y="146" width="50" height="32" rx="1.5" fill="#D6D4CF"/>
+  ${[153, 159, 165, 171].map(y => `<path d="M24 ${y} H${y % 2 ? 62 : 66}" stroke="#8D8B86" stroke-width="1.3" opacity=".6"/>`).join('')}
+  <!-- Mitte: Tasten, Anzeige 47, ECO -->
+  ${[100, 126, 202].map(x => `<circle cx="${x}" cy="56" r="8" fill="#D9D7D1"/><circle cx="${x}" cy="56" r="6.2" fill="#3A3836"/><circle cx="${x - 1.8}" cy="54" r="1.6" fill="#fff" opacity=".25"/>`).join('')}
+  <path d="M111 59.5 L114.5 53 L118 59.5Z" fill="none" stroke="#45484B" stroke-width=".9"/>
+  <rect x="137" y="40" width="46" height="30" rx="3" fill="#78D12F" opacity=".55"/>
+  <rect x="139" y="42" width="42" height="26" rx="2" fill="#132710"/>
+  ${ziffer(145, 46, 13, 18, 2.6, SEG[4], '#5CFF4A', .025)}${ziffer(162, 46, 13, 18, 2.6, SEG[7], '#5CFF4A', .025)}
+  ${txt(222, 50, 'ECO', {s: 7.5, b: 1})}
+  <circle cx="236" cy="56" r="8" fill="#D9D7D1"/><circle cx="236" cy="56" r="11" fill="url(#gGlutRot)"/><circle cx="236" cy="56" r="5.6" fill="#FF3B4E"/><circle cx="234.4" cy="54.4" r="1.6" fill="#fff" opacity=".55"/>
+  <!-- Heizen und Warmwasser -->
+  ${skala(H, true)}${skala(WW, false)}
+  ${knopf(H.x, H.y, 27, hz, 12, 'gelb', 'weiss')}
+  ${knopf(WW.x, WW.y, 27, 0, 12, 'gelb', 'weiss')}
+  <g fill="none" stroke="#3F4449" stroke-width="1.2">
+    <path d="M97 170 V181 M101 170 V181 M105 170 V181 M109 170 V181 M95 172 H111 M95 179 H111"/>
+    <path d="M118 176 H150 M178 176 H198"/>
+    <path d="M164 168 V179 M160 169 H162 M160 172 H162 M160 175 H162"/><circle cx="164" cy="181" r="2.2" fill="#3F4449"/>
+    <path d="M206 170 H216 V174 M211 170 V167 M209 167 H213 M216 177 V179 M211 182 L216 174 L221 182"/>
+  </g>
+  <!-- Textanzeige mit Tasten -->
+  <rect x="270" y="50" width="86" height="40" rx="2" fill="#8A8F70"/>
+  <rect x="272" y="52" width="82" height="36" rx="1" fill="url(#gLCD2)"/>
+  <text x="275" y="61" font-size="6.2" font-family="Courier New,monospace" fill="#2E3520" opacity=".75">Uhrzeit</text>
+  <text x="275" y="70" font-size="6.2" font-family="Courier New,monospace" fill="#2E3520" opacity=".75">Vorlauftemperatur</text>
+  <path d="M268 98 H358" stroke="#fff" stroke-opacity=".7"/>
+  <circle cx="276" cy="137" r="5" fill="#F3F2EE" stroke="#A9A69F" stroke-width=".7"/>${txt(276, 140, 'c', {s: 7, b: 1})}
+  <rect x="288" y="113" width="28" height="14" rx="7" fill="#F6F5F1" stroke="#A9A69F" stroke-width=".7"/>
+  <rect x="288" y="141" width="28" height="14" rx="7" fill="#F6F5F1" stroke="#A9A69F" stroke-width=".7"/>
+  <path d="M305 117.5 A3 3 0 1 1 300 122 M300 122 l2.4 -1.2 M300 122 l1 2.4" fill="none" stroke="#45484B" stroke-width=".9"/>
+  <path d="M299.5 145 L306 148 L299.5 151Z" fill="#45484B"/>
+  <rect x="325" y="109" width="32" height="50" rx="16" fill="#D7D5CF"/>
+  <path d="M327 132 V125 A14 14 0 0 1 355 125 V132Z" fill="url(#gWippe)"/>
+  <path d="M327 136 H355 V143 A14 14 0 0 1 327 143Z" fill="url(#gWippe)"/>
+  <path d="M341 115 L347 124 H335Z M341 153 L347 144 H335Z" fill="#2F2E2A"/>
+  <!-- Manometer -->
+  <circle cx="386.5" cy="112" r="15.5" fill="#F3F2EE" stroke="#59595A" stroke-width="2.6"/>
+  ${bogen(386.5, 112, 11, -60, 0, 3, '#3AA35B')}${bogen(386.5, 112, 11, 0, 70, 3, '#3F4449')}
+  <path d="M386.5 112 L${P(386.5, 112, 11, -40).join(' ')}" stroke="#E2B713" stroke-width="2" stroke-linecap="round"/><circle cx="386.5" cy="112" r="2" fill="#E2B713"/>
+  ${txt(386.5, 123, 'bar', {s: 6})}
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+/* ===== Drehgriff am Heizkörper (Thermostatkopf) nach Foto vom 14.12.2026 =====
+   stufe: 0 = ✱ (zu, Frostschutz), 1 bis 5, halbe Stufen erlaubt */
+function griff(o = {}) {
+  const st = o.stufe ?? 3, cy = 90, R = 50, X0 = 168, X1 = 334;
+  const Z = ['✱', '1', '2', '3', '4', '5'];
+  const D = 46;
+  let zahlen = '';
+  for (let i = 0; i < Z.length; i++) {
+    const d = (i - st) * D;
+    if (Math.abs(d) < 82) {
+      const c = Math.cos(d * Math.PI / 180), y = r2(cy + R * .9 * Math.sin(d * Math.PI / 180));
+      const an = Math.abs(i - st) < .01;
+      zahlen += `<text transform="translate(193 ${r2(y + 6 * c)}) scale(1 ${r2(c)})" font-size="${an ? 19 : 16}" text-anchor="middle" font-weight="700" ${SCHRIFT} fill-opacity="${r2(.25 + .7 * c)}">${Z[i]}</text>`;
+    }
+    const dh = (i + .5 - st) * D;
+    if (i < 5 && Math.abs(dh) < 82) zahlen += `<circle cx="193" cy="${r2(cy + R * .9 * Math.sin(dh * Math.PI / 180))}" r="${r2(1.8 * Math.cos(dh * Math.PI / 180))}" fill="#5A564F"/>`;
+  }
+  let rippen = '';
+  [-80, -42, 0, 42, 80].forEach(a => { const c = Math.cos(a * Math.PI / 180), y = cy + R * Math.sin(a * Math.PI / 180); rippen += `<rect x="226" y="${r2(y - 2.6 * c - .6)}" width="96" height="${r2(5.2 * c + 1.2)}" rx="${r2(2.6 * c + .6)}" fill="#3E3A33" opacity=".55"/>`; });
+  [-61, -21, 21, 61].forEach(a => { const c = Math.cos(a * Math.PI / 180), y = cy + R * Math.sin(a * Math.PI / 180); rippen += `<rect x="220" y="${r2(y - 9 * c)}" width="110" height="${r2(18 * c)}" rx="${r2(9 * c)}" fill="#F7F5F1" stroke="#C3BEB4" stroke-width=".6" opacity=".9"/>`; });
+  const ring = o.hl ? `<rect x="134" y="${cy - R - 11}" width="218" height="${2 * R + 22}" rx="26"/>` : '';
+  return `<svg viewBox="0 0 392 180" role="img" aria-label="${o.label || 'Der Drehgriff am Heizkörper'}">
+  <rect width="392" height="180" fill="url(#gWand)"/>
+  <rect width="392" height="180" filter="url(#fPutz)" opacity=".35"/>
+  <!-- Heizkörper -->
+  <rect x="-4" y="0" width="122" height="180" fill="url(#gHk)"/>
+  ${[10, 30, 50, 70, 90].map(x => `<rect x="${x}" y="0" width="12" height="180" rx="6" fill="#F6F3EC"/><path d="M${x + 15} 0 V180" stroke="#CFC9BC" stroke-width="2"/>`).join('')}
+  <path d="M118 0 V180" stroke="#BDB6A8" stroke-width="2"/>
+  <!-- Ventil und Überwurf -->
+  <rect x="116" y="${cy - 18}" width="30" height="36" rx="3" fill="url(#gZyl)" stroke="#B9B3A7" stroke-width=".6"/>
+  <ellipse cx="${(X0 + X1) / 2 + 6}" cy="${cy + R + 10}" rx="100" ry="7" fill="#3A2E1A" opacity=".18" filter="url(#fWeich)"/>
+  <rect x="142" y="${cy - 40}" width="30" height="80" rx="6" fill="url(#gZyl)" stroke="#B9B3A7" stroke-width=".6"/>
+  ${[149, 156, 163].map(x => `<path d="M${x} ${cy - 37} V${cy + 37}" stroke="#A9A397" stroke-width=".8" opacity=".7"/>`).join('')}
+  <!-- Kopf -->
+  <rect x="${X0}" y="${cy - R}" width="${X1 - X0}" height="${2 * R}" rx="16" fill="url(#gZyl)" stroke="#B3ADA1" stroke-width=".7"/>
+  <ellipse cx="${X1}" cy="${cy}" rx="9" ry="${R - 2}" fill="url(#gKappe)" stroke="#B3ADA1" stroke-width=".6"/>
+  <path d="M${X0 + 46} ${cy - R + 1} V${cy + R - 1}" stroke="#C4BEB2" stroke-width="1"/>
+  ${zahlen}
+  ${rippen}
+  <!-- Markierung am Überwurf -->
+  <path d="M164 ${cy - 6} L172.5 ${cy} L164 ${cy + 6}Z" fill="#4B4740"/>
+  ${ring ? HALO(ring) : ''}
+</svg>`;
+}
+
+/* ===== Bilder für Knöpfe und Kette ===== */
+const ICON = {
+  gehe: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="5" width="22" height="38" rx="3" fill="#FDEBC4" stroke="#F5B83D" stroke-width="2"/><path d="M8 7 L22 10 V44 L8 41Z" fill="#F5B83D"/><circle cx="18.5" cy="27" r="1.8" fill="#3D3A36"/><path d="M31 24 H44 M39 19 l5 5 -5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  heim: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22 L24 8 L41 22 V40 a3 3 0 0 1 -3 3 H10 a3 3 0 0 1 -3 -3Z" fill="#F5B83D"/><path d="M4 23 L24 6 L44 23" fill="none" stroke="#F28C6B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="15" rx="2" fill="#FFF8F0"/><circle cx="26.5" cy="36" r="1.3" fill="#3D3A36"/></svg>`,
+  lueften: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="3" fill="#DDEBF5" stroke="#7FB3D5" stroke-width="2.5"/><path d="M24 6v36" stroke="#7FB3D5" stroke-width="2.5"/><path d="M12 17c4-3 8 3 12 0s8 3 12 0M12 28c4-3 8 3 12 0s8 3 12 0" stroke="#3D3A36" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  laenger: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#F28C6B" opacity=".22"/><path d="M29 7a17 17 0 1 0 12 26 14 14 0 1 1 -12 -26z" fill="#B9B3AC"/><path d="M33 16c2 2 2 4 0 6s-2 4 0 6M39 14c2 2 2 4 0 6s-2 4 0 6" fill="none" stroke="#F28C6B" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  chef: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="42" rx="6" fill="#F3EEE0" stroke="#D3CAB3" stroke-width="2"/><rect x="11" y="17" width="24" height="12" rx="2" fill="#BAC3B5"/><circle cx="46" cy="40" r="8" fill="#B6AFA0"/><path d="M46 34v6" stroke="#4D5357" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="47" cy="22" rx="9" ry="4.5" fill="#F4D027"/><circle cx="20" cy="42" r="6" fill="#B6AFA0"/></svg>`,
+  kessel: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="4" width="36" height="54" rx="6" fill="#F1F0EC" stroke="#CFCCC5" stroke-width="2"/><rect x="18" y="30" width="28" height="14" rx="2" fill="#E1DFD9"/><circle cx="26" cy="37" r="5" fill="#fff" stroke="#B5B0A6"/><circle cx="26" cy="33.5" r="1.4" fill="#F3D22B"/><circle cx="38" cy="37" r="5" fill="#fff" stroke="#B5B0A6"/><circle cx="38" cy="33.5" r="1.4" fill="#F3D22B"/><path d="M32 25c-5 0-7-3-5.5-7 .8-2 2.8-3.4 2.8-6 2 1.4 2.8 3.4 2.8 4.8.7-1.4 1.4-2 1.4-3.4 2.8 2 4 4.8 4 6.8 0 2.8-2 4.8-5.5 4.8z" fill="#F28C6B"/><path d="M24 58v4M40 58v4" stroke="#B9B3AC" stroke-width="3" stroke-linecap="round"/></svg>`,
+  hahn: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="34" height="40" rx="4" fill="#EFEBE3" stroke="#CFC9BC" stroke-width="1.5"/><path d="M12 18v32M21 18v32M30 18v32" stroke="#F28C6B" stroke-width="4" stroke-linecap="round" opacity=".7"/><rect x="38" y="30" width="6" height="8" fill="#D6D2C9"/><rect x="43" y="24" width="18" height="20" rx="5" fill="#F7F5F1" stroke="#B3ADA1" stroke-width="1.5"/><path d="M50 28h9M50 34h9M50 40h9" stroke="#8F8A80" stroke-width="1.5"/></svg>`
+};
+const PFEIL = '<svg class="weiter" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RUNTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ===== Bausteine einer Antwortseite ===== */
+const B = {
+  bild: (svg, cap) => `<figure class="bild">${svg}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`,
+  regler: (o, cap) => B.bild(regler(o), cap),
+  griff: (o, cap) => B.bild(griff(o), cap),
+  therme: (o, cap) => B.bild(therme(o), cap),
+  schritte: l => `<ol class="schritte">${l.map((t, i) => Array.isArray(t)
+    ? `<li><span class="nr">${t[0]}</span><span>${t[1]}</span></li>`
+    : `<li><span class="nr">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`,
+  check: (t, art = '') => `<p class="check ${art}"><i></i><span>${t}</span></p>`,
+  warn: t => `<p class="warn"><i></i><span>${t}</span></p>`,
+  info: (h, t) => `<div class="info"><b>${h}</b><p>${t}</p></div>`,
+  text: (h, t) => `<h3>${h}</h3><p>${t}</p>`,
+  sprung: (t, id) => `<button type="button" class="sprung" data-ziel="${id}"><span>${t}</span>${PFEIL}</button>`,
+  mehr: (l, titel = 'Mehr dazu') => `<details class="mehr"><summary>${titel} ${RUNTER}</summary><div class="innen">${l.map(x => Array.isArray(x) ? `<h3>${x[0]}</h3><p>${x[1]}</p>` : x).join('')}</div></details>`,
+  tabelle: (kopf, zeilen, cls = '') => `<table class="${cls}"><thead><tr>${kopf.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${zeilen.map(z => `<tr>${z.map((c, i) => `<td data-l="${kopf[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
+  skala: () => `<div class="skala">${STUFEN.map(([s, t], i) => `<div style="background:color-mix(in srgb,#F28C6B ${i * 25}%,#7FB3D5)"><b>${s}</b><span>≈ ${t} °C</span></div>`).join('')}</div>`,
+  wahl: (teile, an) => `<div class="wahl-block"><div class="wahl" role="group" aria-label="Jahreszeit">${teile.map(([t], i) => `<button type="button" data-wahl="${i}" aria-pressed="${i === an}">${t}</button>`).join('')}</div>${teile.map(([, h], i) => `<div data-tafel="${i}"${i === an ? '' : ' hidden'}>${h}</div>`).join('')}</div>`
+};
+
+/* ===== Einmal einrichten: ein Schritt je Bildschirm ===== */
+const EINRICHTEN = [
+  ['Was sich ändert', B.tabelle(['Einstellung', 'heute', 'neu'], [
+      ['Heizbeginn', W.alt.heizbeginn, W.heizbeginn], ['Sparbeginn', W.alt.sparbeginn, W.sparbeginn],
+      ['Heizen', grad(W.alt.heizen), grad(W.heizen)], ['Spartemperatur', grad(W.alt.sparen), grad(W.sparen)]], 'neu')
+    + '<p>Du stellst den Wandregler einmal um, dann die Drehgriffe. Danach lässt du alles in Ruhe.</p>'],
+  ['Erst ein Foto', B.regler({hl: 'links', label: 'Der linke Knopf in seiner Normalstellung'}, 'Der linke Knopf, jetzt in seiner Normalstellung.')
+    + '<p>Mach ein Foto vom Regler. Dann weißt du später, wo der linke Knopf stand.</p>'],
+  ['Heizbeginn: ' + W.heizbeginn, B.regler({hl: 'uhr', links: 26, uhr: W.heizbeginn, label: 'Linker Knopf auf Heizbeginn, Anzeige ' + W.heizbeginn})
+    + B.schritte([`Dreh den linken Knopf auf „Heizbeginn“.`, `Stell mit + und − ${W.heizbeginn} ein. Die Zeit springt in 10-Minuten-Schritten.`])],
+  ['Sparbeginn: ' + W.sparbeginn, B.regler({hl: 'uhr', links: 56, uhr: W.sparbeginn, label: 'Linker Knopf auf Sparbeginn, Anzeige ' + W.sparbeginn})
+    + B.schritte([`Dreh den linken Knopf auf „Sparbeginn“.`, `Stell mit + und − ${W.sparbeginn} ein.`])],
+  ['Linken Knopf zurück', B.regler({hl: 'links', label: 'Der linke Knopf wieder in Normalstellung'})
+    + '<p>Dreh den linken Knopf zurück in die Stellung von deinem Foto. Sonst läuft der Regler nicht normal.</p>'],
+  ['Heizen und Spartemperatur', B.regler({hl: ['heizen', 'sparen'], led: 'heizen', label: `Heizen auf ${grad(W.heizen)}, Spartemperatur auf ${grad(W.sparen)}`})
+    + B.schritte([`Dreh den großen Knopf „Heizen“ auf ${grad(W.heizen)}.`, `Dreh den kleinen Knopf „Spartemperatur“ auf ${grad(W.sparen)}.`])
+    + B.info('Die Skala stimmt nur ungefähr.', `Zeigt ein Thermometer im Wohnzimmer nach ein paar Tagen ${grad(W.heizen - 1)}, dreh „Heizen“ ein kleines Stück weiter.`)],
+  ['Die Drehgriffe', B.griff({stufe: 2, label: 'Ein Drehgriff auf Stufe 2'}, 'Die Zahl am Strich zeigt die Stufe.')
+    + B.tabelle(['Raum', 'Stufe', 'Warum'], GRIFFE, 'stack')
+    + B.skala() + '<p class="ableitung">So viel bedeuten die Stufen bei den meisten Köpfen, ungefähr und je nach Hersteller etwas anders.</p>'],
+  ['Zeitumstellung im März und Oktober', B.regler({hl: 'uhr', links: -2, label: 'Linker Knopf auf Uhr stellen'})
+    + '<p>Stell nur die Uhr: linken Knopf auf „Uhr stellen“, mit + und − die Zeit, dann zurück in die gewohnte Stellung. Heizbeginn und Sparbeginn bleiben, wie sie sind.</p>']
+];
+let schritt = 0;
+const folge = () => `<div class="folge-kopf"><span>Schritt ${schritt + 1} von ${EINRICHTEN.length}</span><span class="punkte" aria-hidden="true">${EINRICHTEN.map((_, i) => `<i${i <= schritt ? ' class="an"' : ''}></i>`).join('')}</span></div>
+  <h3 class="titel">${EINRICHTEN[schritt][0]}</h3>${EINRICHTEN[schritt][1]}
+  <div class="folge-nav"><button type="button" data-schritt="-1"${schritt ? '' : ' disabled'}>Zurück</button><button type="button" class="vor" data-schritt="1">${schritt < EINRICHTEN.length - 1 ? 'Weiter' : 'Fertig'}</button></div>`;
+
+/* ===== Seiten: erster Eintrag ist der große Satz ===== */
+const SEITEN = {
+  'ich-gehe': p => p === 'abend' ? [
+      'Du musst <mark>nichts</mark> drücken.',
+      B.check(`Ab ${W.sparbeginn} spart die Heizung sowieso. Nimm einfach deinen Schlüssel.`)
+    ] : [
+      'Beim Gehen die <mark>gelbe Taste</mark> drücken.',
+      B.regler({hl: 'gelb', led: 'gelb', label: 'Der Wandregler, die gelbe Taste Sparbetrieb leuchtet'}),
+      B.schritte(['Drück die gelbe Taste „Sparbetrieb“.', 'Die gelbe Leuchte rechts daneben geht an.']),
+      B.check(`Leuchtet sie gelb? Dann spart die Heizung bei ${grad(W.sparen)}, bis du wiederkommst. Die rote Leuchte unten beim Knopf Heizen ist dann aus.`),
+      p === 'frueh' ? B.info(`Auch vor ${W.heizbeginn}:`, `Drück die gelbe Taste trotzdem. Sonst heizt die Heizung ab ${W.heizbeginn} die leere Wohnung.`) : '',
+      B.mehr([
+        ['Morgens frisch?', `Das ist so gewollt. Um ${W.frueh} sind es ${grad(W.sparen)}. Warm wird es erst ab ${W.heizbeginn}, damit nicht für eine Wohnung geheizt wird, die du bald verlässt.`],
+        ['Dir ist morgens zu kühl?', `Drück kurz die graue Taste „Dauerheizen“. Beim Gehen drückst du wie immer die gelbe Taste; das beendet das Dauerheizen.`],
+        ['Mehrere Tage weg?', 'Die gelbe Taste gilt nur bis Mitternacht.'],
+        B.sprung('Ein paar Tage weg', 'weg'),
+        ['Und abends?', 'Beim Heimkommen die gelbe Taste noch einmal drücken.'],
+        B.sprung('Ich bin wieder da', 'wieder-da')])
+    ],
+  'wieder-da': p => p === 'abend' ? [
+      'Du musst <mark>nichts</mark> drücken.',
+      B.check(`Ab ${W.sparbeginn} spart die Heizung ohnehin. Die gelbe Taste springt um Mitternacht von selbst zurück.`, 'blau'),
+      B.mehr([['Willst du es noch warm haben?', 'Dann drück die graue Taste „Dauerheizen“ und später noch einmal.'], B.sprung('Heute länger warm', 'laenger-warm')])
+    ] : [
+      'Die <mark>gelbe Taste</mark> noch einmal drücken.',
+      B.regler({hl: 'gelb', led: p === 'heiz' ? 'heizen' : [], label: 'Der Wandregler, die gelbe Leuchte ist aus'}),
+      B.schritte(['Drück die gelbe Taste „Sparbetrieb“ noch einmal.', 'Die gelbe Leuchte geht aus.']),
+      p === 'heiz'
+        ? B.check(`Gelb aus und unten beim Knopf Heizen leuchtet „Ein“ rot? Dann wärmt die Heizung wieder auf ${grad(W.heizen)}, bis ${W.sparbeginn}.`, 'rot')
+        : B.check(`Gelb aus? Ab ${W.heizbeginn} wärmt die Heizung wieder auf ${grad(W.heizen)}.`),
+      B.mehr([
+        ['Vergessen?', `Kein Problem. Um Mitternacht springt der Regler von selbst zurück. Bis dahin bleibt es bei ${grad(W.sparen)}.`],
+        [`Erst nach ${W.sparbeginn} zu Hause?`, `Dann musst du nicht drücken. Ab ${W.sparbeginn} spart die Heizung ohnehin.`]])
+    ],
+  'lueften': p => [
+      'Fenster <mark>ganz auf</mark>, 5 bis 10 Minuten. Den Griff am Heizkörper vorher zu.',
+      B.griff({stufe: 0, hl: true, label: 'Drehgriff am Heizkörper auf Stern, also zu'}, 'Griff auf ✱ drehen, dann ist der Heizkörper zu.'),
+      B.schritte(['Dreh den Griff am Heizkörper auf ✱.', 'Tür zu, Fenster ganz auf, nicht gekippt. 5 bis 10 Minuten, im Wohnzimmer etwa 5.', 'Fenster zu, Griff zurück auf seine Stufe. Im Wohnzimmer wieder ganz auf.']),
+      p === 'frueh' ? B.check(`Jetzt, vor ${W.heizbeginn}, ist die beste Zeit fürs Schlafzimmer.`, 'blau')
+        : p === 'heiz' ? B.check('Gerade ist Heizzeit. Im Wohnzimmer also nur etwa 5 Minuten, ganz auf. Dort misst der Regler: Wird es dort kalt, heizt er die ganze Wohnung.', 'blau')
+        : B.check('Gerade ist Sparzeit. Im Wohnzimmer trotzdem nur etwa 5 Minuten: Wird es dort kälter als ' + grad(W.sparen) + ', springt die Heizung für alle Räume an.', 'blau'),
+      B.mehr([
+        ['Wann lüften?', `Schlafzimmer gleich nach dem Aufstehen, am besten vor ${W.heizbeginn}. Küche mit Bad direkt nach dem Duschen oder Kochen. Im Winter 2- bis 3-mal am Tag.`],
+        [`Warum vor ${W.heizbeginn}?`, 'Dann ist das Fenster wieder zu, wenn die Heizung anspringt, und sie heizt nicht gegen die kalte Luft von draußen.'],
+        ['Warum nicht kippen?', 'Ein gekipptes Fenster kühlt die Wand aus, dort kann Schimmel wachsen, und die Heizung arbeitet umsonst.'],
+        ['Warum den Griff zu?', 'Sonst heizt der Heizkörper gegen die kalte Luft am offenen Fenster. Umweltbundesamt und Bundesumweltministerium schreiben: „Heizkörper bei geöffnetem Fenster abdrehen.“'],
+        ['Durchzug', 'Sind zwei Fenster gegenüber offen, geht es schneller.'],
+        ['Möbel', 'Lass etwas Platz zwischen Schrank und Außenwand. Dann bleibt die Wand trocken.'],
+        '<p class="ableitung">Das Zurückdrehen und der Hinweis zum Wohnzimmer stammen nicht vom Umweltbundesamt. Kairos hat sie am 14.12.2026 aus den Einstellungen abgeleitet.</p>'])
+    ],
+  'laenger-warm': p => [
+      'Die <mark>graue Taste</mark> drücken. Dann bleibt es warm.',
+      B.regler({hl: 'grau', led: ['grau', 'heizen'], label: 'Der Wandregler, die rote Leuchte bei Dauerheizen leuchtet'}),
+      B.schritte(['Drück die graue Taste „Dauerheizen“. Die rote Leuchte links daneben geht an.', 'Wenn du ins Bett gehst, drück sie noch einmal. Die Leuchte geht aus.']),
+      B.warn('Dauerheizen hört nicht von selbst auf. Drückst du die Taste nicht noch einmal, heizt die Heizung die ganze Nacht durch.'),
+      B.mehr([
+        ['Wann ist das gut?', `Wenn du krank bist, länger aufbleibst, Besuch hast oder es nach ${W.sparbeginn} einfach noch warm haben willst.`],
+        ['Nur ein Raum ist kalt?', 'Dann hilft der Drehgriff dort, nicht die graue Taste.'],
+        B.sprung('Ein Raum ist zu warm oder zu kalt', 'raum')])
+    ],
+  'weg': p => [
+      `Vor der Abreise den Knopf <mark>Heizen</mark> auf ${grad(W.sparen)} drehen.`,
+      B.regler({hl: 'heizen', heizen: W.sparen, label: `Knopf Heizen auf ${grad(W.sparen)}`}, `Knopf „Heizen“ auf ${grad(W.sparen)}, so viel wie die Spartemperatur.`),
+      B.schritte([`Vor der Abreise: „Heizen“ auf ${grad(W.sparen)}.`, `Wieder da: zurück auf ${grad(W.heizen)}. Bis es warm ist, dauert es eine Weile.`]),
+      B.mehr([
+        ['Warum nicht die gelbe Taste?', `Die gelbe Taste gilt nur bis Mitternacht. Am nächsten Morgen würde die Heizung die leere Wohnung wieder auf ${grad(W.heizen)} heizen.`],
+        '<p class="ableitung">Der Regler hat kein Urlaubsprogramm. Diesen Weg hat Kairos am 14.12.2026 aus der Anleitung abgeleitet; der Hersteller beschreibt ihn so nicht.</p>'])
+    ],
+  'raum': p => [
+      'Den Drehgriff dort eine <mark>halbe Stufe</mark> drehen. Dann zwei, drei Tage abwarten.',
+      B.griff({stufe: 2.5, hl: true, label: 'Drehgriff zwischen Stufe 2 und 3'}, 'Eine halbe Stufe ist der Punkt zwischen zwei Zahlen.'),
+      B.schritte([['Zu warm', 'Eine halbe Stufe zurück, etwa von 3 auf 2½.'], ['Zu kalt', 'Eine halbe Stufe weiter, etwa von 2 auf 2½.']]),
+      B.warn('Ausnahme Wohnzimmer: Dort bleibt der Griff ganz offen. Ist es dort zu warm oder zu kalt, drehst du am Regler den Knopf „Heizen“.'),
+      B.mehr([
+        ['Warum abwarten?', 'Ein Raum braucht Zeit, bis er sich auf die neue Stellung eingependelt hat. Wer jeden Tag dreht, dreht im Kreis.'],
+        ['Heizkörper bleibt kalt oder gluckert?', 'Dann muss er vielleicht entlüftet werden. In der Mietwohnung frag den Vermieter.'],
+        ['Welche Stufe wo?', 'Die Tabelle steht beim Einrichten.'],
+        B.sprung('Einmal einrichten', 'einrichten')])
+    ],
+  'heizkoerper': p => [
+      'Mach den Test: Griff zu, nach einer Stunde oben <mark>anfassen</mark>.',
+      B.griff({stufe: 0, hl: true, label: 'Drehgriff auf Stern, also zu'}),
+      B.schritte(['Dreh den Griff auf ✱.', 'Warte eine Stunde.', 'Fass den Heizkörper oben an.']),
+      B.check('Lauwarm ist normal. Heiß ist nicht normal: Dann schließt das Ventil nicht.'),
+      B.mehr([
+        ['Unsere Beobachtung', 'Im Schlafzimmer schien der Heizkörper weiterzuheizen, obwohl der Griff zu war und eigentlich Sparzeit war. Geprüft ist das noch nicht.'],
+        '<h3>Drei Verdachte</h3>' + B.tabelle(['Verdacht', 'Woran man es merkt', 'Was hilft'], [
+          ['Ventilstift klemmt, oft nach dem Sommer', 'Der Heizkörper bleibt heiß, obwohl der Griff zu ist.', 'Dem Vermieter Bescheid geben.'],
+          ['Kopf verdeckt (Vorhang, Möbel, Bettkasten)', 'Der Raum bleibt eher zu kühl: Der Griff fühlt die gestaute Wärme und schließt zu früh. Einen heißen Heizkörper erklärt das nicht.', 'Den Kopf freiräumen.'],
+          ['Kessel läuft nachts, weil das Wohnzimmer unter die Spartemperatur fällt', 'Die Therme läuft nachts, alle Heizkörper werden warm.', `Wird mit ${grad(W.sparen)} und offenem Griff im Wohnzimmer seltener.`]], 'stack'),
+        ['Wer hilft?', 'Ein klemmendes Ventil ist in der Mietwohnung Sache des Vermieters. Du musst es nicht selbst reparieren.']])
+    ],
+  'saison': p => [
+      'Zweimal im Jahr drehst du den <mark>Heizknopf</mark> an der Therme. Sonst nie.',
+      B.wahl([
+        ['Frühling: aus', B.therme({heiz: THERME.sommer, hl: 'heiz', label: 'Therme, Heizknopf ganz links bei Sonne und Schirm'}, 'Heizknopf ganz links, auf Sonne und Schirm.')
+          + B.schritte([`Mach ein Foto vom Heizknopf. Heute steht er ${W.therme}.`, 'Dreh ihn ganz nach links, bis zu Sonne und Schirm.', 'Den rechten Knopf lässt du, wie er ist. Warmwasser gibt es weiter.'])
+          + B.warn('Ganz links heizt die Therme die Wohnung nicht mehr; sie schützt nur noch sich selbst vor Frost. Dreh erst, wenn du die Heizung bis zum Herbst nicht mehr brauchst.')],
+        ['Herbst: an', B.therme({heiz: THERME.drei, hl: 'heiz', label: 'Therme, Heizknopf auf etwa 3'}, `Heizknopf zurück, heute ${W.therme}.`)
+          + B.schritte(['Dreh den Heizknopf zurück auf die Stellung von deinem Foto.', 'Am Wandregler musst du nichts tun.'])]
+      ], new Date().getMonth() < 6 ? 0 : 1),
+      B.mehr([['Der Rest der Therme', 'Den Schalter links, den rechten Knopf, die Tasten und Anzeigen lässt du im Alltag in Ruhe. Die Anzeige rechts sagt „Einstellung am externen Regler“: Der Wandregler im Wohnzimmer bestimmt.']])
+    ],
+  'zusammenhang': p => [
+      'Ein Chef, ein Kessel, <mark>fünf Wasserhähne</mark>.',
+      `<div class="glied">${ICON.chef}<div><b>Der Chef</b><p>Der Wandregler im Wohnzimmer. Er fühlt nur das Wohnzimmer.</p></div></div>
+      <p class="fluss">Zu kalt im Wohnzimmer? Dann schaltet er den Kessel an.</p>
+      <div class="glied">${ICON.kessel}<div><b>Der Kessel</b><p>Die Therme. Sie macht heißes Wasser für alle Heizkörper.</p></div></div>
+      <p class="fluss">Das heiße Wasser fließt zu allen Heizkörpern.</p>
+      <div class="glied">${ICON.hahn}<div><b>Die Wasserhähne</b><p>Die Drehgriffe an den Heizkörpern. Jeder lässt nur so viel Wärme herein, bis sein Raum warm genug ist.</p></div></div>`,
+      `<div class="regeln">${[
+        ['Der Chef fühlt nur das Wohnzimmer.', 'Ist es dort zu kalt, läuft der Kessel für alle Räume, egal wie warm das Schlafzimmer schon ist.'],
+        ['Der Griff ist im Raum der einzige Schutz.', 'Nur er hält die Wärme draußen, wenn sein Raum warm genug ist. Der Chef weiß nichts von ihm.'],
+        ['Im Wohnzimmer bleibt der Griff ganz offen.', 'Drehst du ihn zu, wird das Wohnzimmer nie so warm, wie der Chef es will. Dann lässt er den Kessel immer weiter laufen, für die ganze Wohnung.'],
+        ['An der Therme stellst du im Alltag nichts ein.', 'Den Heizknopf drehst du nur im Frühling und im Herbst.']
+      ].map(([h, t]) => `<article><h3>${h}</h3><p>${t}</p></article>`).join('')}</div>`,
+      B.mehr([
+        B.schritte([[W.aufstehen, 'Aufstehen und lüften, Griff vorher zu.'], [W.heizbeginn, `Fenster zu, Griff zurück. Die Heizung wärmt auf ${grad(W.heizen)}.`], [W.sparbeginn, `Die Heizung spart. Über Nacht kühlt die Wohnung auf ${grad(W.sparen)} ab.`]])], 'Ein Tag zu Hause'),
+      B.mehr([B.tabelle(['Leuchte', 'Farbe', 'Heißt'], [
+        ['Dauerheizen „Ein“', 'rot', 'Die Heizung heizt durch, bis du die graue Taste wieder drückst.'],
+        ['Sparbetrieb „Ein“', 'gelb', 'Die Heizung spart bis Mitternacht oder bis du die gelbe Taste wieder drückst.'],
+        ['Heizen „Ein“', 'rot', 'Es ist Heizzeit. Im Sparbetrieb ist sie aus.']], 'stack')], 'Die Leuchten am Regler'),
+      B.mehr([['', `Wird das Wohnzimmer nachts kälter als ${grad(W.sparen)}, läuft der Kessel, und heißes Wasser kommt auch am Schlafzimmer an. Ist der Griff dort zu, darf kaum Wärme durch: lauwarm ist normal, heiß nicht. Bleibt er heiß, hilft der Test.`], B.sprung('Zum Test', 'heizkoerper')], 'Warum heizt das Schlafzimmer weiter?'),
+      '<p class="ableitung">Fachleute nennen das Wohnzimmer den Führungsraum: Hier wird für alle gemessen.</p>'
+    ],
+  'einrichten': p => ['Einmal einstellen, dann <mark>in Ruhe lassen</mark>.', `<div class="folge" id="folge">${folge()}</div>`]
+};
+
+const KNOEPFE = [
+  {id: 'ich-gehe', icon: 'gehe', titel: 'Ich gehe', chip: ['gelb', 'Gelbe Taste']},
+  {id: 'wieder-da', icon: 'heim', titel: 'Ich bin wieder da', chip: ['gelb', 'Gelbe Taste']},
+  {id: 'lueften', icon: 'lueften', titel: 'Ich lüfte', chip: ['blau', 'Fenster ganz auf']},
+  {id: 'laenger-warm', icon: 'laenger', titel: 'Heute länger warm', chip: ['grau', 'Graue Taste']}
+];
+const SELTENER = [['weg', 'Ein paar Tage weg'], ['raum', 'Ein Raum ist zu warm oder zu kalt'], ['heizkoerper', 'Ein Heizkörper heizt, obwohl er zu ist'], ['saison', 'Herbst und Frühling']];
+const NACHSCHLAGEN = [['zusammenhang', 'So hängt es zusammen'], ['einrichten', 'Einmal einrichten']];
+const ALLE = Object.fromEntries([...KNOEPFE.map(k => [k.id, k.titel]), ...SELTENER, ...NACHSCHLAGEN]);
+
+/* ===== Startseite ===== */
+function zeigeJetzt() {
+  const p = phase(), heiz = p === 'heiz', echt = p === uhrPhase();
+  document.getElementById('j-klein').textContent = echt ? 'Gerade jetzt' : `Angenommen: ${NAME[p]} · jetzt ist ${NAME[uhrPhase()]}`;
+  document.getElementById('j-wahl').innerHTML = zeitWahl();
+  document.getElementById('jetzt').className = 'jetzt ' + (heiz ? 'heiz' : 'spar');
+  document.getElementById('j-gross').textContent = heiz ? `Heizzeit · ${grad(W.heizen)}` : `Sparzeit · ${grad(W.sparen)}`;
+  document.getElementById('j-satz').textContent = heiz ? `Warm bis ${W.sparbeginn}. Zu Hause? Dann musst du nichts tun.` : `Ab ${W.heizbeginn} wird es wieder warm. Zu Hause? Dann musst du nichts tun.`;
+  const pc = t => +(min(t) / 1440 * 100).toFixed(2);
+  const a = pc(W.heizbeginn), b = pc(W.sparbeginn), z = +(zeitMin() / 1440 * 100).toFixed(2);
+  document.getElementById('band').innerHTML = `<i style="width:${a}%"></i><i class="h" style="width:${r2(b - a)}%"></i><span class="zeiger" style="left:${z}%"></span>`;
+  document.getElementById('uhr').innerHTML = `<span style="left:${a}%">${W.heizbeginn}</span><span style="left:${b}%">${W.sparbeginn}</span>`;
+}
+document.getElementById('knoepfe').innerHTML = KNOEPFE.map(k =>
+  `<button type="button" data-ziel="${k.id}">${ICON[k.icon]}<b>${k.titel}</b><span class="chip ${k.chip[0]}">${k.chip[1]}</span></button>`).join('');
+const zeile = ([id, t]) => `<li><button type="button" data-ziel="${id}"><span>${t}</span>${PFEIL}</button></li>`;
+document.getElementById('seltener').innerHTML = SELTENER.map(zeile).join('');
+document.getElementById('nachschlagen').innerHTML = NACHSCHLAGEN.map(zeile).join('');
+
+/* ===== Seitenwechsel über den Anker, damit „Zurück“ am Handy funktioniert ===== */
+const start = document.getElementById('start'), seite = document.getElementById('seite'), inhalt = document.getElementById('seite-inhalt');
+let merkY = 0;
+function zeige() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!SEITEN[id]) { seite.hidden = true; start.hidden = false; zeigeJetzt(); scrollTo(0, merkY); return; }
+  if (id === 'einrichten') schritt = 0;
+  const [haupt, ...rest] = SEITEN[id](phase());
+  inhalt.innerHTML = `<div class="leiste"><button type="button" class="zurueck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Übersicht</button><small>${ALLE[id]}</small></div>${ZEITSEITEN.includes(id) ? `<div class="zeit-zeile"><small>Gilt für${phase() === uhrPhase() ? ' (jetzt)' : ''}</small>${zeitWahl()}</div>` : ''}<p class="haupt">${haupt}</p>${rest.join('')}`;
+  start.hidden = true; seite.hidden = false; scrollTo(0, 0);
+  inhalt.querySelector('.zurueck').focus({preventScroll: true});
+}
+let vonStart = false;
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-ziel]');
+  if (z) { if (!start.hidden) { merkY = scrollY; vonStart = true; } location.hash = z.dataset.ziel; return; }
+  if (e.target.closest('.zurueck')) { if (vonStart) history.back(); else location.hash = ''; return; }
+  const zb = e.target.closest('[data-zeit]');
+  if (zb) {
+    gewaehlt = zb.dataset.zeit === uhrPhase() ? null : zb.dataset.zeit;
+    const y = scrollY;
+    if (!start.hidden) zeigeJetzt(); else { zeige(); scrollTo(0, y); }
+    document.querySelector(`#${start.hidden ? 'seite' : 'start'} [data-zeit="${phase()}"]`).focus({preventScroll: true});
+    return;
+  }
+  const w = e.target.closest('[data-wahl]');
+  if (w) {
+    const blk = w.closest('.wahl-block');
+    blk.querySelectorAll('[data-wahl]').forEach(b => b.setAttribute('aria-pressed', b === w));
+    blk.querySelectorAll('[data-tafel]').forEach(t => t.hidden = t.dataset.tafel !== w.dataset.wahl);
+    return;
+  }
+  const s = e.target.closest('[data-schritt]');
+  if (s) {
+    const n = schritt + Number(s.dataset.schritt);
+    if (n >= EINRICHTEN.length) { inhalt.querySelector('.zurueck').click(); return; }
+    schritt = Math.max(0, n);
+    const f = document.getElementById('folge');
+    f.innerHTML = folge();
+    f.scrollIntoView({block: 'start'});
+    scrollBy(0, -70);
+    f.querySelector('.vor').focus({preventScroll: true});
+  }
+});
+addEventListener('hashchange', () => { if (!location.hash) vonStart = false; zeige(); });
+zeige();
+setInterval(() => { if (!start.hidden) zeigeJetzt(); }, 60000);
+}
+</script>
+</body>
+</html>
